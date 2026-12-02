@@ -1,0 +1,13 @@
+node_modules
+.next
+.build*
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+.vercel
+
+# env: keep the example, ignore real values
+.env
+.env.*
+!.env.example
+

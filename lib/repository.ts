@@ -1,0 +1,170 @@
+/* 저장소 추상화 — 지금은 localStorage, 이후 Supabase로 갈아끼운다.
+ *
+ * 화면·엔진은 전부 FortuneRepository 인터페이스만 본다. Supabase로 옮길 때는
+ * createSupabaseRepository() 구현만 채우고 getRepository("supabase")로 바꾸면 된다.
+ */
+
+import type { Compatibility, DailyFortune, PersonRecord, Profile } from "./types";
+
+export interface FortuneRepository {
+  getProfile(): Promise<Profile | null>;
+  saveProfile(profile: Profile): Promise<void>;
+  clearProfile(): Promise<void>;
+
+  listPeople(): Promise<PersonRecord[]>;
+  savePerson(person: PersonRecord): Promise<void>;
+  deletePerson(id: string): Promise<void>;
+
+  getSlots(): Promise<Record<string, boolean>>;
+  setSlots(slots: Record<string, boolean>): Promise<void>;
+
+  getCachedDaily(date: string, profileKey: string): Promise<DailyFortune | null>;
+  setCachedDaily(date: string, profileKey: string, fortune: DailyFortune): Promise<void>;
+
+  getCachedCompatibility(personId: string, profileKey: string): Promise<Compatibility | null>;
+  setCachedCompatibility(compatibility: Compatibility, profileKey: string): Promise<void>;
+}
+
+const KEYS = {
+  profile: "biseo-mudang.profile.v1",
+  people: "biseo-mudang.people.v1",
+  slots: "biseo-mudang.slots.v1",
+  daily: "biseo-mudang.cache.daily.v1",
+  compatibility: "biseo-mudang.cache.compat.v1",
+  legacyIndustry: "biseo-mudang.industry",
+};
+
+function canUseStorage(): boolean {
+  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  if (!canUseStorage()) return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  if (!canUseStorage()) return;
+  window.localStorage.setItem(key, JSON.stringify(value));
+}
+
+export class LocalRepository implements FortuneRepository {
+  async getProfile(): Promise<Profile | null> {
+    const saved = readJson<Profile | null>(KEYS.profile, null);
+    if (saved && saved.birthDate) return saved;
+
+    // 0.1 프로토타입의 업종 저장값이 있으면 업종만 이어받는다(생년월일은 새로 받는다).
+    if (canUseStorage()) {
+      const legacy = window.localStorage.getItem(KEYS.legacyIndustry);
+      if (legacy) return null;
+    }
+    return null;
+  }
+
+  async saveProfile(profile: Profile): Promise<void> {
+    writeJson(KEYS.profile, profile);
+  }
+
+  async clearProfile(): Promise<void> {
+    if (!canUseStorage()) return;
+    window.localStorage.removeItem(KEYS.profile);
+    window.localStorage.removeItem(KEYS.people);
+    window.localStorage.removeItem(KEYS.slots);
+    window.localStorage.removeItem(KEYS.daily);
+    window.localStorage.removeItem(KEYS.compatibility);
+  }
+
+  async listPeople(): Promise<PersonRecord[]> {
+    return readJson<PersonRecord[]>(KEYS.people, []);
+  }
+
+  async savePerson(person: PersonRecord): Promise<void> {
+    const list = await this.listPeople();
+    const next = list.some((p) => p.id === person.id)
+      ? list.map((p) => (p.id === person.id ? person : p))
+      : [person, ...list];
+    writeJson(KEYS.people, next);
+  }
+
+  async deletePerson(id: string): Promise<void> {
+    const list = await this.listPeople();
+    writeJson(KEYS.people, list.filter((p) => p.id !== id));
+  }
+
+  async getSlots(): Promise<Record<string, boolean>> {
+    return readJson<Record<string, boolean>>(KEYS.slots, {});
+  }
+
+  async setSlots(slots: Record<string, boolean>): Promise<void> {
+    writeJson(KEYS.slots, slots);
+  }
+
+  async getCachedDaily(date: string, profileKey: string): Promise<DailyFortune | null> {
+    const cache = readJson<Record<string, { profileKey: string; fortune: DailyFortune }>>(KEYS.daily, {});
+    const hit = cache[date];
+    if (hit && hit.profileKey === profileKey) return hit.fortune;
+    return null;
+  }
+
+  async setCachedDaily(date: string, profileKey: string, fortune: DailyFortune): Promise<void> {
+    const cache = readJson<Record<string, { profileKey: string; fortune: DailyFortune }>>(KEYS.daily, {});
+    cache[date] = { profileKey, fortune };
+    // 최근 30일만 남긴다
+    const keys = Object.keys(cache).sort();
+    while (keys.length > 30) {
+      const oldest = keys.shift();
+      if (oldest) delete cache[oldest];
+    }
+    writeJson(KEYS.daily, cache);
+  }
+
+  async getCachedCompatibility(personId: string, profileKey: string): Promise<Compatibility | null> {
+    const cache = readJson<Record<string, { profileKey: string; item: Compatibility }>>(KEYS.compatibility, {});
+    const hit = cache[personId];
+    if (hit && hit.profileKey === profileKey) return hit.item;
+    return null;
+  }
+
+  async setCachedCompatibility(compatibility: Compatibility, profileKey: string): Promise<void> {
+    const cache = readJson<Record<string, { profileKey: string; item: Compatibility }>>(KEYS.compatibility, {});
+    cache[compatibility.personId] = { profileKey, item: compatibility };
+    writeJson(KEYS.compatibility, cache);
+  }
+}
+
+/** Supabase로 옮길 때 이 클래스만 채운다. 테이블: profiles, people, slots, fortunes */
+export class SupabaseRepository implements FortuneRepository {
+  private fail(): never {
+    throw new Error("Supabase 저장소가 아직 연결되지 않았습니다. lib/repository.ts의 SupabaseRepository를 채우십시오.");
+  }
+  async getProfile() { return this.fail(); }
+  async saveProfile() { this.fail(); }
+  async clearProfile() { this.fail(); }
+  async listPeople() { return this.fail(); }
+  async savePerson() { this.fail(); }
+  async deletePerson() { this.fail(); }
+  async getSlots() { return this.fail(); }
+  async setSlots() { this.fail(); }
+  async getCachedDaily() { return this.fail(); }
+  async setCachedDaily() { this.fail(); }
+  async getCachedCompatibility() { return this.fail(); }
+  async setCachedCompatibility() { this.fail(); }
+}
+
+let singleton: FortuneRepository | null = null;
+
+export function getRepository(kind: "local" | "supabase" = "local"): FortuneRepository {
+  if (singleton) return singleton;
+  singleton = kind === "supabase" ? new SupabaseRepository() : new LocalRepository();
+  return singleton;
+}
+
+export function profileSignature(profile: Profile): string {
+  return `${profile.name}|${profile.birthDate}|${profile.birthTime ?? "unknown"}|${profile.industry}`;
+}
