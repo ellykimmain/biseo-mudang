@@ -1,6 +1,11 @@
 # 비서무당 (Biseo Mudang) v0.2 — 1단계 엔진·MVP
 
 Next.js 15 (App Router) + Tailwind 기반 모바일 퍼스트 PWA.
+
+- 저장소: https://github.com/ellykimmain/biseo-mudang
+- 배포(프로덕션): https://biseo-mudang.vercel.app
+- Vercel 프로젝트: `ellykimmain-2107/biseo-mudang` (main 브랜치 push 시 자동 배포)
+- 환경변수: `GEMINI_API_KEY`는 선택 사항. 없으면 규칙 기반 4체계 문장으로 동작합니다.
 「비서무당」의 **1단계**: 모의 데이터를 걷어내고 **사주·베딕·수비학·타로를 실제로 계산**해
 오늘의 판단, 월간 택일, 인물 궁합을 렌더링합니다. 온보딩에서 받은 이름·생년월일·출생시간(모름 지원)·직군이
 저장되고 그 값으로 모든 화면이 계산됩니다.
@@ -70,10 +75,10 @@ API가 없거나 느리면 브라우저가 같은 `engine.ts`로 즉시 계산�
 - 캘린더 후보 등록은 로컬 상태만 바꿉니다(구글 캘린더 쓰기는 2단계).
 - 요금제·PDF·푸시는 아직 화면만 있습니다.
 
-## 다음 단계 (외부 배포 전)
+## 다음 단계
 
-1. GitHub 저장소 생성 후 `biseo-mudang` 푸시 (현재 로컬 폴더는 git 저장소가 아님).
-2. Vercel 프로젝트 연결 + `GEMINI_API_KEY` 환경변수 등록.
+1. (완료) GitHub 저장소 `ellykimmain/biseo-mudang` 푸시, Vercel 프로젝트 연결·프로덕션 배포.
+2. (선택) Vercel → Settings → Environment Variables에 `GEMINI_API_KEY` 등록 후 재배포.
 3. Supabase 프로젝트 생성 → `profiles`/`people`/`slots`/`fortunes` 테이블 → `SupabaseRepository` 구현,
    `NEXT_PUBLIC_STORAGE=supabase`로 전환. (기기 간 동기화·로그인은 이때)
 4. 구글 캘린더 연동(택일 후보 → 실제 일정 등록), 07:00 브리핑 푸시.
