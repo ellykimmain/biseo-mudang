@@ -74,20 +74,27 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="김우연"
+                    placeholder="김융융"
                     className="mt-0.5 w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/25"
                   />
                 </label>
 
                 <label className="block rounded-xl border border-line bg-white px-3.5 py-2.5">
-                  <span className="block text-[9.5px] font-medium tracking-[0.06em] text-ink/40">생년월일</span>
+                  <span className="block text-[9.5px] font-medium tracking-[0.06em] text-ink/40">생년월일 (8자리 직접 입력)</span>
                   <input
-                    type="date"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={birthDate}
-                    min="1930-01-01"
-                    max="2035-12-31"
-                    onChange={(e) => setBirthDate(e.target.value)}
-                    className="mt-0.5 w-full bg-transparent text-[13px] text-ink outline-none"
+                    placeholder="예: 19840920"
+                    maxLength={10}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+                      if (digits.length <= 4) setBirthDate(digits);
+                      else if (digits.length <= 6) setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4)}`);
+                      else setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
+                    }}
+                    className="mt-0.5 w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/25"
                   />
                 </label>
 

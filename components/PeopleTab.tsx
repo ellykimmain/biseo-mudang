@@ -421,12 +421,21 @@ function AddPersonForm({
           {!unknown ? (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line/60 pt-3">
               <label className="block">
-                <span className="text-[9.5px] text-ink/35">생년월일</span>
+                <span className="text-[9.5px] text-ink/35">생년월일 (8자리)</span>
                 <input
-                  type="date"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   value={birth}
-                  onChange={(e) => setBirth(e.target.value)}
-                  className="mt-1 w-full bg-transparent text-[12px] text-ink outline-none"
+                  placeholder="19900314"
+                  maxLength={10}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+                    if (digits.length <= 4) setBirth(digits);
+                    else if (digits.length <= 6) setBirth(`${digits.slice(0, 4)}-${digits.slice(4)}`);
+                    else setBirth(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
+                  }}
+                  className="mt-1 w-full bg-transparent text-[12px] text-ink outline-none placeholder:text-ink/25"
                 />
               </label>
               <label className="block">
