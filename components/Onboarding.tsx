@@ -41,20 +41,20 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
           {step === 0 ? (
             <>
               <div className="mb-1 flex justify-center">
-                <Mascot size={116} priority />
+                <Mascot size={88} priority />
               </div>
-              <p className="mt-2 text-center text-[13px] font-medium tracking-[0.14em] text-bronze">업종 · 역할</p>
-              <h1 className="mt-2.5 text-[30px] font-semibold leading-[1.32] tracking-[-0.04em] text-ink">
+              <p className="mt-1 text-center text-[12.5px] font-medium tracking-[0.14em] text-bronze">업종 · 역할</p>
+              <h1 className="mt-2.5 text-[28px] font-semibold leading-[1.3] tracking-[-0.04em] text-ink">
                 어떤 자리에서
                 <br />
                 판단하십니까?
               </h1>
-              <p className="mt-3 text-[14px] leading-[1.75] text-ink/50">
+              <p className="mt-2.5 text-[14px] leading-[1.7] text-ink/50">
                 고른 기준에 맞춰 판정 문구와 택일 시간대를 조정합니다.
                 <br />
                 설정에서 언제든 바꿀 수 있습니다.
               </p>
-              <div className="mt-5">
+              <div className="mt-4">
                 <IndustryOptions current={industry} onPick={setIndustry} />
               </div>
             </>
@@ -63,13 +63,13 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
               <div className="mb-1 flex justify-center">
                 <Mascot size={96} priority />
               </div>
-              <p className="mt-2 text-center text-[13px] font-medium tracking-[0.14em] text-bronze">명식 입력</p>
-              <h1 className="mt-2.5 text-[30px] font-semibold leading-[1.32] tracking-[-0.04em] text-ink">
+              <p className="mt-1 text-center text-[12.5px] font-medium tracking-[0.14em] text-bronze">명식 입력</p>
+              <h1 className="mt-2.5 text-[28px] font-semibold leading-[1.3] tracking-[-0.04em] text-ink">
                 판단의 기준이 될
                 <br />
                 생년월일을 주십시오
               </h1>
-              <p className="mt-3 text-[14px] leading-[1.75] text-ink/50">
+              <p className="mt-2.5 text-[14px] leading-[1.7] text-ink/50">
                 사주·베딕·수비학 계산에만 씁니다. 출생시간을 모르면 삼주로 계산합니다.
               </p>
 

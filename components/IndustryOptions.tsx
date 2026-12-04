@@ -21,7 +21,7 @@ export function IndustryOptions({
             key={key}
             onClick={() => onPick(key)}
             aria-pressed={on}
-            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-colors ${
+            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
               on ? "border-ink/80 bg-white" : "border-line bg-white/55 hover:bg-white"
             }`}
           >
