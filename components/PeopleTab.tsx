@@ -54,11 +54,11 @@ export function PeopleTab({
     return (
       <div className="animate-fade-in px-5 pb-24 pt-1">
         <div className="mt-4 flex items-center justify-between">
-          <button onClick={() => setSelectedId(null)} className="flex items-center gap-1 text-[11px] font-medium text-ink/45">
+          <button onClick={() => setSelectedId(null)} className="flex items-center gap-1 text-[13.5px] font-medium text-ink/45">
             <Icon name="back" size={12} />
             인물
           </button>
-          <button onClick={() => setDeleteOpen(true)} className="text-[10.5px] text-ink/35">
+          <button onClick={() => setDeleteOpen(true)} className="text-[13px] text-ink/35">
             삭제
           </button>
         </div>
@@ -67,15 +67,15 @@ export function PeopleTab({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-[21px] font-semibold tracking-[-0.02em]">{person.name}</h1>
-                <span className="rounded-full border border-white/20 px-2 py-0.5 text-[9.5px] text-paper/60">{person.relation}</span>
+                <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{person.name}</h1>
+                <span className="rounded-full border border-white/20 px-2 py-0.5 text-[12px] text-paper/60">{person.relation}</span>
               </div>
-              <p className="mt-1 truncate text-[11.5px] text-paper/50">
+              <p className="mt-1 truncate text-[14px] text-paper/50">
                 {[person.org, person.title].filter(Boolean).join(" · ") || "소속 미입력"}
               </p>
               <div className="mt-4 flex items-center gap-2">
-                <span className="text-[9.5px] tracking-[0.12em] text-paper/40">다음 미팅</span>
-                <span className="num text-[11.5px] font-medium text-paper/80">
+                <span className="text-[12px] tracking-[0.12em] text-paper/40">다음 미팅</span>
+                <span className="num text-[14px] font-medium text-paper/80">
                   {compat?.nextMeetingLabel ?? (person.nextMeeting || "미정")}
                 </span>
               </div>
@@ -87,8 +87,8 @@ export function PeopleTab({
             )}
           </div>
           <div className="mt-4 border-t border-white/10 pt-3.5">
-            <p className="text-[9.5px] tracking-[0.12em] text-paper/40">미팅 타이밍</p>
-            <p className="mt-1.5 text-[11.5px] leading-[1.65] text-paper/75">
+            <p className="text-[12px] tracking-[0.12em] text-paper/40">미팅 타이밍</p>
+            <p className="mt-1.5 text-[14px] leading-[1.65] text-paper/75">
               {loading ? "계산 중…" : compat?.timing ?? "생년월일을 넣으면 더 정확해집니다."}
             </p>
           </div>
@@ -98,8 +98,8 @@ export function PeopleTab({
           <>
             <section className="mt-3 rounded-2xl border border-line bg-white px-4 py-3.5 shadow-card">
               <div className="flex items-baseline justify-between">
-                <p className="text-[9.5px] font-semibold tracking-[0.12em] text-ink/35">{compat.basis === "birth" ? "4체계 관계 판정" : "3체계 관계 판정"}</p>
-                <span className="num text-[10.5px] text-ink/40">{compat.score}점</span>
+                <p className="text-[12px] font-semibold tracking-[0.12em] text-ink/35">{compat.basis === "birth" ? "4체계 관계 판정" : "3체계 관계 판정"}</p>
+                <span className="num text-[13px] text-ink/40">{compat.score}점</span>
               </div>
               <div className="mt-2 space-y-2">
                 {compat.systems.map((system, i) => (
@@ -112,10 +112,10 @@ export function PeopleTab({
                             system.stance === "good" ? "#2F6B4F" : system.stance === "avoid" ? "#8C3A32" : "#8A7A55",
                         }}
                       />
-                      <span className="text-[10px] font-semibold text-ink/60">{system.label}</span>
+                      <span className="text-[12.5px] font-semibold text-ink/60">{system.label}</span>
                     </div>
-                    <p className="num mt-0.5 text-[9.5px] leading-relaxed text-ink/40">{system.datum}</p>
-                    <p className="mt-0.5 text-[10.5px] leading-[1.55] text-ink/65">{system.line}</p>
+                    <p className="num mt-0.5 text-[12px] leading-relaxed text-ink/40">{system.datum}</p>
+                    <p className="mt-0.5 text-[13px] leading-[1.55] text-ink/65">{system.line}</p>
                   </div>
                 ))}
               </div>
@@ -124,22 +124,22 @@ export function PeopleTab({
             <section className="mt-3 rounded-2xl border border-line bg-white shadow-card">
               <div className="grid grid-cols-2">
                 <div className="border-r border-line/70 px-4 pb-2 pt-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.06em] text-good">
+                  <p className="flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.06em] text-good">
                     <span className="h-1 w-1 rounded-full bg-good" />먹히는 접근
                   </p>
                 </div>
                 <div className="px-4 pb-2 pt-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.06em] text-avoid">
+                  <p className="flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.06em] text-avoid">
                     <span className="h-1 w-1 rounded-full bg-avoid" />피할 마찰
                   </p>
                 </div>
                 {Array.from({ length: Math.max(compat.approach.length, compat.friction.length) }).map((_, i) => (
                   <div key={i} className="contents">
                     <div className="border-r border-t border-line/60 px-4 py-3">
-                      <p className="text-[11px] leading-[1.55] text-ink/70">{compat.approach[i] ?? ""}</p>
+                      <p className="text-[13.5px] leading-[1.55] text-ink/70">{compat.approach[i] ?? ""}</p>
                     </div>
                     <div className="border-t border-line/60 px-4 py-3">
-                      <p className="text-[11px] leading-[1.55] text-ink/70">{compat.friction[i] ?? ""}</p>
+                      <p className="text-[13.5px] leading-[1.55] text-ink/70">{compat.friction[i] ?? ""}</p>
                     </div>
                   </div>
                 ))}
@@ -147,14 +147,14 @@ export function PeopleTab({
             </section>
 
             <section className="mt-3 rounded-2xl border border-line bg-paper/60 px-4 py-4">
-              <p className="text-[9.5px] font-semibold tracking-[0.12em] text-ink/35">관계 노트</p>
-              <p className="mt-1.5 text-[11.5px] leading-[1.7] text-ink/65">{compat.note}</p>
+              <p className="text-[12px] font-semibold tracking-[0.12em] text-ink/35">관계 노트</p>
+              <p className="mt-1.5 text-[14px] leading-[1.7] text-ink/65">{compat.note}</p>
             </section>
 
             {person.memo ? (
               <section className="mt-3 rounded-2xl border border-line bg-white px-4 py-3.5 shadow-card">
-                <p className="text-[9.5px] font-semibold tracking-[0.12em] text-ink/35">메모</p>
-                <p className="mt-1.5 whitespace-pre-wrap text-[11px] leading-[1.65] text-ink/65">{person.memo}</p>
+                <p className="text-[12px] font-semibold tracking-[0.12em] text-ink/35">메모</p>
+                <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-[1.65] text-ink/65">{person.memo}</p>
               </section>
             ) : null}
 
@@ -175,13 +175,13 @@ export function PeopleTab({
         )}
 
         <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title={`${person.name} 삭제`}>
-          <p className="text-[11.5px] leading-relaxed text-ink/60">
+          <p className="text-[14px] leading-relaxed text-ink/60">
             이 인물과 계산된 궁합 기록이 이 기기에서 지워집니다. 되돌릴 수 없습니다.
           </p>
           <div className="mt-4 flex gap-2">
             <button
               onClick={() => setDeleteOpen(false)}
-              className="flex-1 rounded-xl border border-line bg-white py-2.5 text-[11.5px] font-medium text-ink/55"
+              className="flex-1 rounded-xl border border-line bg-white py-2.5 text-[14px] font-medium text-ink/55"
             >
               취소
             </button>
@@ -191,7 +191,7 @@ export function PeopleTab({
                 setSelectedId(null);
                 void onRemove(person.id);
               }}
-              className="flex-1 rounded-xl bg-avoid py-2.5 text-[11.5px] font-semibold text-paper"
+              className="flex-1 rounded-xl bg-avoid py-2.5 text-[14px] font-semibold text-paper"
             >
               삭제
             </button>
@@ -205,12 +205,12 @@ export function PeopleTab({
     <div className="animate-fade-in px-5 pb-20 pt-1">
       <div className="mt-4 flex items-end justify-between">
         <div>
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink/35">관계 관리</p>
-          <h1 className="mt-1.5 text-[27px] font-semibold leading-none tracking-[-0.03em] text-ink">인물</h1>
+          <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink/35">관계 관리</p>
+          <h1 className="mt-1.5 text-[29px] font-semibold leading-none tracking-[-0.03em] text-ink">인물</h1>
         </div>
         <button
           onClick={() => setAddOpen(true)}
-          className="flex items-center gap-1 rounded-full bg-ink px-3 py-2 text-[11px] font-medium text-paper"
+          className="flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2.5 text-[13.5px] font-medium text-paper"
         >
           <Icon name="plus" size={12} strokeWidth={2} />
           인물 추가
@@ -219,7 +219,7 @@ export function PeopleTab({
 
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-dashed border-bronze/35 bg-bronze-soft/40 px-4 py-2.5">
         <span className="mt-[6px] block h-1.5 w-1.5 shrink-0 rounded-full bg-bronze" />
-        <p className="text-[10.5px] leading-[1.6] text-ink/60">
+        <p className="text-[13px] leading-[1.6] text-ink/60">
           생년월일을 몰라도 됩니다. 이름·회사명·직책·메모로 수비학과 타로를 계산합니다.
         </p>
       </div>
@@ -231,12 +231,12 @@ export function PeopleTab({
               <button
                 key={key}
                 onClick={() => setFilter(key)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[10.5px] font-medium transition-colors ${
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[13.5px] font-medium transition-colors ${
                   filter === key ? "border-ink bg-ink text-paper" : "border-line bg-white/60 text-ink/50"
                 }`}
               >
                 {key}
-                {key === "전체" ? <span className="ml-1 text-[9px] opacity-60">{people.length}</span> : null}
+                {key === "전체" ? <span className="ml-1 text-[11.5px] opacity-60">{people.length}</span> : null}
               </button>
             ))}
           </div>
@@ -246,18 +246,18 @@ export function PeopleTab({
               <button
                 key={p.id}
                 onClick={() => setSelectedId(p.id)}
-                className={`flex w-full items-center gap-3 px-4 py-2.5 text-left ${i > 0 ? "border-t border-line/60" : ""}`}
+                className={`flex w-full items-center gap-3 px-4 py-3.5 text-left ${i > 0 ? "border-t border-line/60" : ""}`}
               >
-                <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-line bg-paper text-[13px] font-semibold text-ink/70">
+                <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line bg-paper text-[15.5px] font-semibold text-ink/70">
                   {p.name.slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">{p.name}</span>
-                    <span className="rounded bg-paper px-1.5 py-0.5 text-[9px] text-ink/45">{p.relation}</span>
-                    {!p.birthDate ? <span className="rounded bg-bronze-soft px-1.5 py-0.5 text-[8.5px] text-bronze">생일 미상</span> : null}
+                    <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{p.name}</span>
+                    <span className="rounded bg-paper px-1.5 py-0.5 text-[11.5px] text-ink/45">{p.relation}</span>
+                    {!p.birthDate ? <span className="rounded bg-bronze-soft px-1.5 py-0.5 text-[11px] text-bronze">생일 미상</span> : null}
                   </span>
-                  <span className="mt-0.5 block truncate text-[10.5px] text-ink/45">
+                  <span className="mt-0.5 block truncate text-[13px] text-ink/45">
                     {[p.org, p.title].filter(Boolean).join(" · ") || "소속 미입력"}
                   </span>
                 </span>
@@ -265,25 +265,25 @@ export function PeopleTab({
               </button>
             ))}
             {shown.length === 0 ? (
-              <p className="px-4 py-6 text-center text-[10.5px] text-ink/40">이 관계의 인물이 아직 없습니다.</p>
+              <p className="px-4 py-6 text-center text-[13px] text-ink/40">이 관계의 인물이 아직 없습니다.</p>
             ) : null}
           </section>
 
-          <p className="mt-3 px-1 text-[10px] text-ink/35">
+          <p className="mt-3 px-1 text-[12.5px] text-ink/35">
             {people.length}명 · 생년월일 미입력 {people.filter((p) => !p.birthDate).length}명
           </p>
         </>
       ) : (
         <div className="mt-6 rounded-2xl border border-dashed border-line bg-white/50 px-5 py-8 text-center">
-          <p className="text-[12.5px] font-semibold text-ink/70">아직 등록한 인물이 없습니다</p>
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink/45">
+          <p className="text-[15px] font-semibold text-ink/70">아직 등록한 인물이 없습니다</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink/45">
             거래처·직원·상사를 넣어 두면
             <br />
             미팅 전에 먹히는 접근과 피할 마찰을 계산합니다.
           </p>
           <button
             onClick={() => setAddOpen(true)}
-            className="mt-4 rounded-xl bg-ink px-4 py-2.5 text-[11.5px] font-semibold text-paper"
+            className="mt-4 rounded-xl bg-ink px-4 py-2.5 text-[14px] font-semibold text-paper"
           >
             첫 인물 추가
           </button>
@@ -352,7 +352,7 @@ function AddPersonForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="박준혁"
-            className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/25"
+            className="w-full bg-transparent text-[15.5px] text-ink outline-none placeholder:text-ink/25"
           />
         </Field>
         <div className="grid grid-cols-2 gap-2">
@@ -361,7 +361,7 @@ function AddPersonForm({
               value={org}
               onChange={(e) => setOrg(e.target.value)}
               placeholder="(주)넥스트"
-              className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/25"
+              className="w-full bg-transparent text-[15.5px] text-ink outline-none placeholder:text-ink/25"
             />
           </Field>
           <Field label="직책">
@@ -369,18 +369,18 @@ function AddPersonForm({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="대표"
-              className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink/25"
+              className="w-full bg-transparent text-[15.5px] text-ink outline-none placeholder:text-ink/25"
             />
           </Field>
         </div>
         <div>
-          <p className="text-[10px] font-medium tracking-[0.06em] text-ink/40">관계</p>
+          <p className="text-[12.5px] font-medium tracking-[0.06em] text-ink/40">관계</p>
           <div className="mt-1.5 grid grid-cols-3 gap-1.5">
             {RELATIONS.map((r) => (
               <button
                 key={r}
                 onClick={() => setRelation(r)}
-                className={`rounded-lg border py-1.5 text-[11px] font-medium transition-colors ${
+                className={`rounded-lg border py-2.5 text-[13.5px] font-medium transition-colors ${
                   relation === r ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink/60"
                 }`}
               >
@@ -396,7 +396,7 @@ function AddPersonForm({
             onChange={(e) => setMemo(e.target.value)}
             rows={2}
             placeholder="결재선이 길다, 숫자로 말해야 통한다 …"
-            className="w-full resize-none bg-transparent text-[12.5px] leading-relaxed text-ink outline-none placeholder:text-ink/25"
+            className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-ink outline-none placeholder:text-ink/25"
           />
         </Field>
 
@@ -405,15 +405,15 @@ function AddPersonForm({
             type="date"
             value={nextMeeting}
             onChange={(e) => setNextMeeting(e.target.value)}
-            className="w-full bg-transparent text-[12.5px] text-ink outline-none"
+            className="w-full bg-transparent text-[15px] text-ink outline-none"
           />
         </Field>
 
         <div className="rounded-xl border border-line bg-white px-3.5 py-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11.5px] font-medium text-ink">생년월일 모름</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-ink/40">이름·회사명 획수와 관계 타로로 계산</p>
+              <p className="text-[14px] font-medium text-ink">생년월일 모름</p>
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink/40">이름·회사명 획수와 관계 타로로 계산</p>
             </div>
             <Toggle on={unknown} onChange={setUnknown} label="생년월일 모름" />
           </div>
@@ -421,7 +421,7 @@ function AddPersonForm({
           {!unknown ? (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line/60 pt-3">
               <label className="block">
-                <span className="text-[9.5px] text-ink/35">생년월일 (8자리)</span>
+                <span className="text-[12px] text-ink/35">생년월일 (8자리)</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -435,16 +435,16 @@ function AddPersonForm({
                     else if (digits.length <= 6) setBirth(`${digits.slice(0, 4)}-${digits.slice(4)}`);
                     else setBirth(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
                   }}
-                  className="mt-1 w-full bg-transparent text-[12px] text-ink outline-none placeholder:text-ink/25"
+                  className="mt-1 w-full bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink/25"
                 />
               </label>
               <label className="block">
-                <span className="text-[9.5px] text-ink/35">태어난 시간</span>
+                <span className="text-[12px] text-ink/35">태어난 시간</span>
                 <input
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="mt-1 w-full bg-transparent text-[12px] text-ink outline-none"
+                  className="mt-1 w-full bg-transparent text-[14.5px] text-ink outline-none"
                 />
               </label>
             </div>
@@ -453,13 +453,13 @@ function AddPersonForm({
       </div>
 
       <div className="mt-3 flex gap-2">
-        <button onClick={onCancel} className="flex-1 rounded-xl border border-line bg-white py-3 text-[12px] font-medium text-ink/55">
+        <button onClick={onCancel} className="flex-1 rounded-xl border border-line bg-white py-3.5 text-[14.5px] font-medium text-ink/60">
           취소
         </button>
         <button
           onClick={submit}
           disabled={!canSubmit}
-          className={`flex-[1.6] rounded-xl py-3 text-[12px] font-semibold ${canSubmit ? "bg-ink text-paper" : "bg-ink/15 text-ink/35"}`}
+          className={`flex-[1.6] rounded-xl py-3.5 text-[14.5px] font-semibold ${canSubmit ? "bg-ink text-paper" : "bg-ink/15 text-ink/35"}`}
         >
           {saving ? "계산 중…" : "인물 추가"}
         </button>
@@ -471,7 +471,7 @@ function AddPersonForm({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block rounded-xl border border-line bg-white px-3.5 py-2.5">
-      <span className="block text-[9.5px] font-medium tracking-[0.06em] text-ink/40">{label}</span>
+      <span className="block text-[12px] font-medium tracking-[0.06em] text-ink/40">{label}</span>
       <div className="mt-0.5">{children}</div>
     </label>
   );

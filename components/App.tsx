@@ -10,6 +10,7 @@ import { CalendarTab } from "@/components/CalendarTab";
 import { PeopleTab } from "@/components/PeopleTab";
 import { SettingsTab } from "@/components/SettingsTab";
 import { Onboarding } from "@/components/Onboarding";
+import { Mascot } from "@/components/Mascot";
 import { IndustryOptions } from "@/components/IndustryOptions";
 
 export default function App() {
@@ -44,9 +45,9 @@ function Shell() {
   if (!ready) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F0EEE9]">
-        <div className="flex items-center gap-2 text-[12px] text-ink/40">
-          <span className="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-ink text-[11px] font-semibold text-paper">비</span>
-          명식을 읽는 중…
+        <div className="flex flex-col items-center gap-3">
+          <Mascot size={78} priority />
+          <p className="text-[14px] text-ink/40">명식을 읽는 중…</p>
         </div>
       </div>
     );

@@ -4,6 +4,7 @@ import { ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { STATUS_HEX, STATUS_LABEL } from "@/lib/status";
 import type { Status } from "@/lib/types";
+import { Mascot } from "@/components/Mascot";
 
 /* ── 아이콘 ───────────────────────────────────────── */
 
@@ -97,7 +98,7 @@ export function StatusPill({ status, label }: { status: Status; label?: string }
   };
   return (
     <span
-      className="inline-flex min-w-[54px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10.5px] font-medium"
+      className="inline-flex min-w-[54px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[13px] font-medium"
       style={{ backgroundColor: bg[status], color: STATUS_HEX[status], whiteSpace: "nowrap" }}
     >
       <StatusDot status={status} size={4} />
@@ -139,12 +140,12 @@ export function GradeBadge({
       >
         <div className="text-center leading-none">
           <p
-            className="text-[9px] tracking-[0.16em]"
+            className="text-[11.5px] tracking-[0.16em]"
             style={{ color: onDark ? "rgba(250,250,248,0.45)" : tones.color }}
           >
             {label}
           </p>
-          <p className="mt-1 text-[30px] font-semibold tracking-tight" style={{ color: ink }}>
+          <p className="mt-1 text-[32px] font-semibold tracking-tight" style={{ color: ink }}>
             {grade}
           </p>
         </div>
@@ -154,7 +155,7 @@ export function GradeBadge({
 
   return (
     <span
-      className="inline-flex min-w-[30px] items-center justify-center rounded-md px-1.5 py-1 text-[11px] font-semibold"
+      className="inline-flex min-w-[30px] items-center justify-center rounded-md px-1.5 py-1 text-[13.5px] font-semibold"
       style={{ color: tones.color, backgroundColor: tones.bg }}
     >
       {grade}
@@ -232,8 +233,8 @@ export function Sheet({
         </div>
         <div className="flex items-start justify-between px-5 pt-3">
           <div>
-            <h2 className="text-[16px] font-semibold tracking-tight text-ink">{title}</h2>
-            {subtitle ? <p className="mt-1 text-[11.5px] text-ink/45">{subtitle}</p> : null}
+            <h2 className="text-[18px] font-semibold tracking-tight text-ink">{title}</h2>
+            {subtitle ? <p className="mt-1 text-[14px] text-ink/45">{subtitle}</p> : null}
           </div>
           <button
             onClick={onClose}
@@ -267,7 +268,7 @@ export function Modal({
       <button aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" />
       <div className="animate-fade-in relative w-full max-w-[330px] rounded-2xl bg-paper p-5 shadow-lift">
         <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">{title}</h2>
+          <h2 className="text-[16.5px] font-semibold tracking-tight text-ink">{title}</h2>
           <button
             onClick={onClose}
             aria-label="닫기"
@@ -305,11 +306,11 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (key: T
               key={item.key}
               onClick={() => onChange(item.key)}
               aria-current={on ? "page" : undefined}
-              className="flex w-[72px] flex-col items-center gap-1 rounded-lg py-1.5"
+              className="flex min-h-[52px] w-[76px] flex-col items-center justify-center gap-1.5 rounded-lg py-2"
             >
-              <Icon name={item.icon} size={20} className={on ? "text-ink" : "text-ink/35"} strokeWidth={on ? 1.8 : 1.5} />
+              <Icon name={item.icon} size={23} className={on ? "text-ink" : "text-ink/35"} strokeWidth={on ? 1.8 : 1.5} />
               <span
-                className={`text-[10.5px] tracking-tight ${
+                className={`text-[13px] tracking-tight ${
                   on ? "font-semibold text-ink" : "font-medium text-ink/40"
                 }`}
               >
@@ -325,7 +326,7 @@ export function TabBar({ active, onChange }: { active: TabKey; onChange: (key: T
 
 export function Footnote({ text }: { text: string }) {
   return (
-    <p className="mt-6 px-2 text-center text-[10px] leading-[1.7] text-ink/35">
+    <p className="mt-6 px-2 text-center text-[12.5px] leading-[1.7] text-ink/35">
       {text}
     </p>
   );
@@ -344,19 +345,17 @@ export function BrandRow({
 }) {
   return (
     <header className="flex items-center justify-between pb-1">
-      <div className="flex items-center gap-2">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-ink text-[11px] font-semibold tracking-tight text-paper">
-          비
-        </span>
-        <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">비서무당</span>
-        {meta ? <span className="ml-1 text-[10.5px] text-ink/35">{meta}</span> : null}
+      <div className="flex items-center gap-1.5">
+        <Mascot size={40} variant="compact" className="-ml-1.5" />
+        <span className="text-[17px] font-semibold tracking-[-0.015em] text-ink">비서무당</span>
+        {meta ? <span className="ml-0.5 text-[12.5px] text-ink/35">{meta}</span> : null}
       </div>
       <button
         onClick={onIndustry}
-        className="flex items-center gap-1.5 rounded-full border border-line bg-white/70 px-2.5 py-1.5 text-[11px] font-medium text-ink/65"
+        className="flex items-center gap-1.5 rounded-full border border-line bg-white/70 px-3 py-2 text-[13.5px] font-medium text-ink/65"
       >
         {industryLabel}
-        <Icon name="chevron" size={11} className="rotate-90 text-ink/30" />
+        <Icon name="chevron" size={12} className="rotate-90 text-ink/30" />
       </button>
     </header>
   );

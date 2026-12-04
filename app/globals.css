@@ -41,6 +41,7 @@ body {
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  word-break: keep-all;
 }
 
 * {
@@ -93,6 +94,52 @@ body {
 
 .animate-sheet-up {
   animation: sheet-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── 마스코트 모션 ─────────────────────────────────── */
+@keyframes mascot-float {
+  0% {
+    transform: translateY(0.9%) scale(0.995);
+  }
+  50% {
+    transform: translateY(-1.6%) scale(1.008);
+  }
+  100% {
+    transform: translateY(0.9%) scale(0.995);
+  }
+}
+
+@keyframes mascot-tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-1.8deg) translateY(-0.4%);
+  }
+  62% {
+    transform: rotate(1.1deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.mascot-float {
+  animation: mascot-float 5.4s ease-in-out infinite;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+
+.mascot-tilt {
+  animation: mascot-tilt 900ms ease-in-out;
+  transform-origin: 50% 62%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-float,
+  .mascot-tilt {
+    animation: none;
+  }
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator,
