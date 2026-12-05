@@ -260,12 +260,12 @@ export function PeopleTab({
                 <button
                   key={key}
                   onClick={() => setFilter(key)}
-                  className={`shrink-0 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-2 text-[12.5px] font-semibold transition-colors ${
                     on ? "bg-ink text-white" : "bg-card text-muted shadow-card"
                   }`}
                 >
                   {key}
-                  {key === "전체" ? <span className="ml-1 text-[11px] opacity-50">{people.length}</span> : null}
+                  {key === "전체" ? <span className="ml-1 text-[10.5px] opacity-50">{people.length}</span> : null}
                 </button>
               );
             })}
