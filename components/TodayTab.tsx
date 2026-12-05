@@ -128,7 +128,7 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
         </div>
       ) : daily ? (
         <>
-          <h2 className="mt-7 text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-ink">
+          <h2 className="mt-7 text-[24px] font-bold leading-[1.32] tracking-[-0.04em] text-ink">
             {headlineA}
             {headlineB ? (
               <>
@@ -148,10 +148,10 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
             오늘 베스트 액션
           </Pill>
 
-          <p className="num mt-4 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink">
+          <p className="num mt-4 text-[28px] font-bold leading-none tracking-[-0.035em] text-ink">
             {prettyTime(bestSlot.time)}
           </p>
-          <p className="mt-2.5 text-[17.5px] font-bold leading-[1.45] tracking-[-0.025em] text-ink">
+          <p className="mt-2.5 text-[17px] font-bold leading-[1.45] tracking-[-0.025em] text-ink">
             {actionText || daily.action}
           </p>
           {reasonText ? (
