@@ -123,7 +123,7 @@ export function SettingsTab({
       </button>
 
       <p className="mt-5 px-2 text-center text-[11.5px] leading-[1.7] text-faint">
-        판단은 참고 자료입니다. 최종 결정과 책임은 본인에게 있습니다.
+        판단은 참고 자료일 뿐, 최종 결정과 책임은 본인 몫입니다.
       </p>
       <p className="mt-2 text-center text-[11.5px] font-medium text-[#C0C3C8]">비서무당 0.3.0 · v3 UI</p>
 

@@ -259,7 +259,7 @@ export function CalendarTab({
               </div>
               {detail.status === "avoid" ? (
                 <p className="mt-3 text-[12.5px] leading-relaxed text-red/80">
-                  이 날은 등록을 권하지 않습니다. 다음 권장일로 미루십시오.
+                  이 날은 등록을 조금 미루시는 편이 좋겠습니다. 다음 권장일을 살펴보시면 어떨까요?
                 </p>
               ) : null}
             </div>
@@ -290,7 +290,7 @@ export function CalendarTab({
         </div>
       ) : null}
       <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-faint">
-        {industry.label} 기준. 3색은 사주·베딕·수비학·타로를 합산한 결과입니다.
+        {industry.label} 기준. 3색은 사주·베딕·수비학·타로를 합쳐 본 결과입니다.
       </p>
     </div>
   );

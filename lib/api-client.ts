@@ -24,14 +24,14 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 export async function requestDaily(profile: Profile, date: string, useAi = true): Promise<DailyFortune> {
   if (!useAi) {
     const local = computeDaily(toEngineProfile(profile), date);
-    if (!local) throw new Error("생년월일을 확인하십시오.");
+    if (!local) throw new Error("생년월일을 한 번 확인해 주시겠습니까?");
     return local;
   }
   try {
     return await postJson<DailyFortune>("/api/fortune/daily", { profile, date });
   } catch {
     const local = computeDaily(toEngineProfile(profile), date);
-    if (!local) throw new Error("생년월일을 확인하십시오.");
+    if (!local) throw new Error("생년월일을 한 번 확인해 주시겠습니까?");
     return local;
   }
 }
@@ -41,7 +41,7 @@ export async function requestMonth(profile: Profile, year: number, month: number
     return await postJson<CalendarMonth>("/api/fortune/calendar", { profile, year, month });
   } catch {
     const local = computeMonth(toEngineProfile(profile), year, month);
-    if (!local) throw new Error("생년월일을 확인하십시오.");
+    if (!local) throw new Error("생년월일을 한 번 확인해 주시겠습니까?");
     return local;
   }
 }

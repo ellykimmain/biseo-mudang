@@ -69,7 +69,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
               <h1 className="mt-2 text-[28px] font-bold leading-[1.32] tracking-[-0.05em] text-ink">
                 판단의 기준이 될
                 <br />
-                생년월일을 주십시오
+                생년월일을 알려 주시겠습니까?
               </h1>
               <p className="mt-3 text-[14px] leading-[1.65] text-muted">
                 사주·베딕·수비학 계산에만 씁니다. 출생시간을 모르면 삼주로 계산합니다.
@@ -159,7 +159,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
             {step === 0 ? "다음" : "계산 시작"}
           </button>
         </div>
-        <p className="mt-3 text-center text-[11.5px] text-faint">판단은 참고 자료이며, 결정은 본인 몫입니다.</p>
+        <p className="mt-3 text-center text-[11.5px] text-faint">판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.</p>
       </div>
     </div>
   );

@@ -148,7 +148,7 @@ export function PeopleTab({
             <Card className="mt-3 px-6 py-5">
               <p className="flex items-center gap-2 text-[13px] font-bold text-green">
                 <span className="h-[6px] w-[6px] rounded-full bg-green" />
-                먹히는 접근
+                통하는 접근
               </p>
               <ul className="mt-3 space-y-2">
                 {compat.approach.map((line, i) => (
@@ -163,7 +163,7 @@ export function PeopleTab({
             <Card className="mt-3 px-6 py-5">
               <p className="flex items-center gap-2 text-[13px] font-bold text-red">
                 <span className="h-[6px] w-[6px] rounded-full bg-red" />
-                피할 마찰
+                조심할 마찰
               </p>
               <ul className="mt-3 space-y-2">
                 {compat.friction.map((line, i) => (
@@ -190,8 +190,8 @@ export function PeopleTab({
             <Footnote
               text={
                 compat.basis === "birth"
-                  ? "사주·베딕·수비학·타로 네 체계로 계산했습니다. 판단은 참고 자료입니다."
-                  : "생년월일 미입력 — 이름·회사명 획수와 관계 타로로 계산했습니다."
+                  ? "사주·베딕·수비학·타로 네 체계로 계산했습니다. 판단은 참고 자료일 뿐입니다."
+                  : "생년월일을 몰라 이름·회사명 획수와 관계 타로로 계산했습니다."
               }
             />
           </>

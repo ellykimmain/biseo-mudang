@@ -54,7 +54,7 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
         setDaily(fortune);
         if (!cached) await repo.setCachedDaily(today, signature, fortune);
       } catch {
-        if (alive) setError("계산하지 못했습니다. 생년월일을 확인하십시오.");
+        if (alive) setError("계산하지 못했습니다. 생년월일을 한 번 확인해 주시겠습니까?");
       } finally {
         if (alive) setLoading(false);
       }
@@ -166,7 +166,7 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
                 <span className="num shrink-0 text-[14px] font-semibold tracking-[-0.01em] text-[#5A5E64]">
                   {prettyTime(avoidSlot.time)}
                 </span>
-                <span className="min-w-0 truncate text-[13.5px] text-muted">이 시간엔 {avoidSlot.label}만</span>
+                <span className="min-w-0 truncate text-[13.5px] text-muted">이 시간엔 {avoidSlot.label} 쪽이 좋겠습니다</span>
               </div>
             </>
           ) : null}
@@ -203,7 +203,7 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
 
       <p className="mt-6 px-2 text-center text-[11.5px] leading-[1.7] text-faint">
         {evidenceText ? `${evidenceText} · ` : ""}
-        판단은 참고 자료이며 결정은 본인 몫입니다.
+        판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.
       </p>
     </div>
   );

@@ -29,8 +29,8 @@ const KEYS = {
   profile: "biseo-mudang.profile.v1",
   people: "biseo-mudang.people.v1",
   slots: "biseo-mudang.slots.v1",
-  daily: "biseo-mudang.cache.daily.v1",
-  compatibility: "biseo-mudang.cache.compat.v1",
+  daily: "biseo-mudang.cache.daily.v2",
+  compatibility: "biseo-mudang.cache.compat.v2",
   legacyIndustry: "biseo-mudang.industry",
 };
 

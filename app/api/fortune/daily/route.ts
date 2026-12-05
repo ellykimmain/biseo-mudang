@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   const ctx = computeDailyContext(toEngineProfile(profile), date);
   if (!ctx) {
-    return NextResponse.json({ error: "날짜 형식을 확인하십시오." }, { status: 400 });
+    return NextResponse.json({ error: "날짜 형식을 한 번 확인해 주시면 좋겠습니다." }, { status: 400 });
   }
 
   const { copy, source } = await interpretDaily(ctx);

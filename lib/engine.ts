@@ -4,7 +4,7 @@
  * AI 해석이 붙어도 이 계산값을 벗어나지 않는다.
  */
 
-import { addDays, dateKey, daysInMonth, longDateLabel, parseDateKey, todayKey, weekdayLabel } from "./date";
+import { addDays, dateKey, daysInMonth, longDateLabel, parseDateKey, todayKey, weekdayLabel, weekdayOf } from "./date";
 import {
   GAN_ELEMENT,
   HOUR_RANGES,
@@ -20,7 +20,7 @@ import {
   zhiIndexOf,
   zhiRelation,
 } from "./ganji";
-import { INDUSTRIES, Industry, industryOf } from "./industries";
+import { INDUSTRIES, Industry, industryOf, labelsOf, statusCopyOf } from "./industries";
 import {
   DASHA_LORD_KR,
   DashaPeriod,
@@ -109,6 +109,8 @@ export interface DailyContext {
   profile: EngineProfile;
   date: string;
   weekday: string;
+  /** 토·일요일이면 true — 평일 업무 어휘 대신 주말 카피로 분기한다. */
+  isWeekend: boolean;
   startPillars: Pillars;
   todayPillars: Pillars;
   natalVedic: NatalVedic | null;
@@ -177,6 +179,8 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
   const sajuBias = clamp(rawSaju / 1.9, -1, 1);
 
   const hourBranch = HOUR_RANGES.find((h) => h.branch === dayBranch);
+  const dayOfWeek = weekdayOf(t.y, t.m, t.d);
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
   const sajuDatum = `일진 ${todayPillars.day} · 일지 ${startPillars.day[1]}(${ZHI_ANIMAL[natalDayBranch]})와 ${relationLabel(dayRelation)}`;
   const sajuLine = `${element.text}. ${hourBranch ? `${hourBranch.label}(${hourLabel(dayBranch)}) 기운이 오늘의 중심입니다.` : ""}`;
 
@@ -195,10 +199,10 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
     vedicDatum = `달 ${transit.moonSign} ${moonHouse}하우스 · ${transit.nakshatra} · 티티 ${transit.tithiName} · ${dashaLabel(dasha)}`;
     vedicLine =
       moonHouse === 8
-        ? `달이 natal 달에서 8번째 자리(찬드라슈타마)를 지납니다. 확정과 서명은 피하십시오.`
+        ? `달이 natal 달에서 8번째 자리(찬드라슈타마)를 지납니다. 확정과 서명은 오늘 피하시는 편이 좋겠습니다.`
         : mb > 0
-          ? `달의 이동이 순합니다(${moonHouse}하우스). 미뤄 둔 연락을 꺼낼 자리입니다.`
-          : `달의 자리가 무겁습니다(${moonHouse}하우스). 새 약속보다 확인이 먼저입니다.`;
+          ? `달의 이동이 순합니다(${moonHouse}하우스). 미뤄 둔 연락을 꺼내 보시면 어떨까요?`
+          : `달의 자리가 무겁습니다(${moonHouse}하우스). 새 약속보다 확인이 먼저인 듯합니다.`;
   }
 
   /* 수비학 */
@@ -256,13 +260,13 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
 
   const agreeLine =
     status === "good"
-      ? `${agree}개 체계가 같은 방향을 가리킵니다 — 미루지 마십시오.`
+      ? `${agree}개 체계가 같은 곳을 가리킵니다. 결과가 좋을 듯합니다.`
       : status === "avoid"
-        ? `${agree}개 체계가 경고합니다 — 확정하지 마십시오.`
-        : `${agree}개 체계가 보류 쪽입니다 — 확인이 먼저입니다.`;
+        ? `${agree}개 체계가 조심하라고 말합니다. 오늘은 한 걸음 물러서 계시면 어떨까요?`
+        : `${agree}개 체계가 잠시 지켜보자는 쪽입니다. 조금만 더 두고 보시면 어떨까요?`;
 
   const industry = industryOf(profile.industry);
-  const slots = pickSlots(industry, startPillars.dayMasterElement, dayBranch, status);
+  const slots = pickSlots(industry, startPillars.dayMasterElement, dayBranch, status, isWeekend);
 
   const evidence = numbers
     ? `${sajuDatum} · 개인일수 ${numbers.personalDay}(${numberMeaning(numbers.personalDay).title})`
@@ -272,6 +276,7 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
     profile,
     date: dateStr,
     weekday: weekdayLabel(t.y, t.m, t.d),
+    isWeekend,
     startPillars,
     todayPillars,
     natalVedic: nv,
@@ -304,6 +309,7 @@ function pickSlots(
   dayMasterElement: string,
   todayBranch: number,
   status: Status,
+  weekend: boolean,
 ): FortuneSlot[] {
   // 업무 시간대(07:00–19:00, 진시~유시)만 후보로 둔다.
   const scores = HOUR_RANGES.filter((h) => h.branch >= 4 && h.branch <= 9).map((hour) => {
@@ -345,13 +351,12 @@ function pickSlots(
     return `${hour.label} ${hourLabel(hour.branch)} · ${rel}`;
   };
 
-  const labels =
-    status === "good" ? industry.goodLabels : status === "hold" ? industry.holdLabels : industry.avoidLabels;
+  const labels = labelsOf(industry, status, weekend);
 
   const slots: FortuneSlot[] = [
     { time: format(best.hour), label: labels[0], recommended: true, basis: basis(best.hour, best.relation) },
     { time: format(second.hour), label: labels[1], recommended: true, basis: basis(second.hour, second.relation) },
-    { time: format(worst.hour), label: industry.avoidLabels[0], recommended: false, basis: basis(worst.hour, worst.relation) },
+    { time: format(worst.hour), label: labelsOf(industry, "avoid", weekend)[0], recommended: false, basis: basis(worst.hour, worst.relation) },
   ];
 
   return slots.sort((a, b) => a.time.localeCompare(b.time));
@@ -361,29 +366,57 @@ function pickSlots(
 
 const ONE_LINERS: Record<IndustryKey, Record<Status, string>> = {
   office: {
-    good: "보고는 {slot}에 올리십시오. 결정은 서면으로 남겨야 남습니다.",
-    hold: "확답은 내일로 미루고, 오늘은 숫자만 다지십시오.",
-    avoid: "이직·서명은 오늘 하지 마십시오. 말이 먼저 나가면 되돌릴 수 없습니다.",
+    good: "보고는 한 가지로 좁혀, 서면으로 남겨 두시면 좋겠습니다.",
+    hold: "확답은 내일로 미루시고, 오늘은 숫자만 다져 두시면 어떨까요?",
+    avoid: "말이 먼저 나가면 되돌리기 어려우니, 오늘은 조용히 지나가시는 편이 좋겠습니다.",
   },
   ceo: {
-    good: "{slot}에 계약 조건을 확정하십시오. 구두 합의는 남지 않습니다.",
-    hold: "오늘은 조항만 확인하십시오. 서명은 하루 뒤가 낫습니다.",
-    avoid: "지출과 서명을 멈추십시오. 오늘의 약속은 뒤에서 어긋납니다.",
+    good: "오늘은 서면이 힘을 갖는 날입니다. 구두 약속은 남기지 않으시는 편이 좋겠습니다.",
+    hold: "조항을 한 번 더 보시고, 서명은 하루 뒤로 두시는 편이 어떨까요?",
+    avoid: "오늘의 약속은 뒤에서 어긋나기 쉬우니, 지출과 서명은 잠시 내려 두시면 좋겠습니다.",
   },
   owner: {
-    good: "{slot}에 임대차·채용 조건을 서면으로 잡으십시오.",
-    hold: "채용 결정은 미루고, 후보 조건표부터 만드십시오.",
-    avoid: "계약금을 오늘 쓰지 마십시오. 현금 흐름이 가장 얇습니다.",
+    good: "어떤 계약이든 만남이든 서면이 중요한 날입니다.",
+    hold: "채용은 조금 미루시고, 조건표를 먼저 만들어 두시면 어떨까요?",
+    avoid: "현금 흐름이 얇은 날입니다. 계약금은 하루만 더 두고 보시면 좋겠습니다.",
   },
   doctor: {
-    good: "{slot}에 장비 조건과 설치일을 확정하십시오.",
-    hold: "프로토콜 변경은 보류하고 인력표부터 정리하십시오.",
-    avoid: "개원·이전 공지는 오늘 하지 마십시오. 문의가 먼저 흔들립니다.",
+    good: "장비든 인력이든, 오늘은 조건을 서면으로 남기기 좋은 날입니다.",
+    hold: "진료 방식은 잠시 두시고, 인력표부터 정리해 보시면 어떨까요?",
+    avoid: "공지는 서두르지 않으시는 편이 좋겠습니다. 문의가 먼저 흔들릴 수 있습니다.",
   },
   freelancer: {
-    good: "{slot}에 견적을 보내십시오. 늦으면 후보에서 빠집니다.",
-    hold: "단가 협상은 미루고 업무 범위만 맞추십시오.",
-    avoid: "신규 계약은 잡지 마십시오. 기존 납기가 먼저입니다.",
+    good: "견적은 오늘 보내 두시면 좋겠습니다. 늦으면 자리가 좁아질 수 있습니다.",
+    hold: "업무 범위부터 맞춰 두시고, 단가는 다음 연락에 꺼내시면 어떨까요?",
+    avoid: "새 일은 잠시 미루시고, 기존 납기를 먼저 지키시는 편이 좋겠습니다.",
+  },
+};
+
+const WEEKEND_ONE_LINERS: Record<IndustryKey, Record<Status, string>> = {
+  office: {
+    good: "오늘은 커피 한 잔의 여유가 필요합니다. 다음 주 일정을 미리 그려 보시면 어떨까요?",
+    hold: "주말이지만 다음 주 일정을 미리 가늠해 보기 좋은 날입니다.",
+    avoid: "오늘 같은 주말에는 무리하게 일을 벌이기보다 한 템포 쉬어가시는 편이 나을 듯합니다.",
+  },
+  ceo: {
+    good: "결과가 좋을 듯합니다. 다만 일이 잘 풀릴수록 뒤를 한 번 살피시면 좋겠습니다.",
+    hold: "주말에는 결정보다 생각을 가다듬는 편이, 조금 더 여유로울 듯합니다.",
+    avoid: "오늘은 큰 결정을 잠시 내려 두시고, 가까운 사람과의 시간으로 채우시면 어떨까요?",
+  },
+  owner: {
+    good: "주말 매장은 한 주 손님을 돌아보기 좋은 날입니다. 무리한 확장은 다음 주에 보셔도 됩니다.",
+    hold: "가까운 사람과의 만남에서도, 말보다 약속을 남기는 편이 좋겠습니다.",
+    avoid: "오늘은 결제와 발주를 잠시 내려 두시고, 몸을 쉬게 하시는 편이 나을 듯합니다.",
+  },
+  doctor: {
+    good: "다음 주 진료 일정을 미리 가늠해 보기 좋은 날입니다. 오늘은 조금 느긋하셔도 됩니다.",
+    hold: "쉬는 날의 여유가 다음 주 진료를 부드럽게 만듭니다. 오늘은 한 템포 쉬어가시면 어떨까요?",
+    avoid: "개원·이전 이야기는 다음 주에 다시 꺼내 보시면 좋겠습니다. 오늘은 충전에 마음을 쓰시면 됩니다.",
+  },
+  freelancer: {
+    good: "밀린 정리를 가볍게 해 두시면 다음 주가 한결 수월해집니다.",
+    hold: "주말이지만 다음 주 납기를 미리 가늠해 보기 좋은 날입니다.",
+    avoid: "오늘은 작업을 잠시 내려 두시고, 산책이나 휴식으로 채우시면 어떨까요?",
   },
 };
 
@@ -400,13 +433,14 @@ export interface RulesCopy {
 
 export function rulesCopy(ctx: DailyContext): RulesCopy {
   const industry = industryOf(ctx.profile.industry);
-  const copy = industry.copy[ctx.status];
+  const copy = statusCopyOf(industry, ctx.status, ctx.isWeekend);
   const slot = ctx.slots.find((s) => s.recommended)?.time ?? "10:00–11:30";
   const avoidSlot = ctx.slots.find((s) => !s.recommended)?.time ?? "16:00–17:30";
   const values = { slot, avoidSlot, evidence: ctx.evidence };
+  const liners = ctx.isWeekend ? WEEKEND_ONE_LINERS : ONE_LINERS;
 
   return {
-    oneLiner: fill(ONE_LINERS[ctx.profile.industry]?.[ctx.status] ?? ONE_LINERS.office[ctx.status], values),
+    oneLiner: fill(liners[ctx.profile.industry]?.[ctx.status] ?? liners.office[ctx.status], values),
     judge: copy.judge,
     reason: fill(copy.reason, values),
     action: fill(copy.action, values),
@@ -471,12 +505,7 @@ export function computeMonth(profile: EngineProfile, year: number, month: number
     const key = dateKey(year, month, day);
     const ctx = computeDailyContext(profile, key);
     if (!ctx) continue;
-    const label =
-      ctx.status === "good"
-        ? industry.goodLabels[day % 3]
-        : ctx.status === "hold"
-          ? industry.holdLabels[day % 3]
-          : industry.avoidLabels[day % 3];
+    const label = labelsOf(industry, ctx.status, ctx.isWeekend)[day % 3];
 
     const transit = ctx.transit;
     const note =
@@ -598,7 +627,7 @@ export function computeCompatibility(me: EngineProfile, person: PersonRecord, ba
         line:
           vibe > 0
             ? "달의 자리가 서로를 밀어줍니다. 먼저 다가가는 쪽이 이득입니다."
-            : "달의 자리가 부딪힙니다. 거리와 속도를 조절하십시오.",
+            : "달의 자리가 부딪힙니다. 거리와 속도를 한 번 조절해 보시면 어떨까요?",
         stance: stanceOf(vibe),
         bias: vibe,
       });
@@ -651,7 +680,7 @@ export function computeCompatibility(me: EngineProfile, person: PersonRecord, ba
         line:
           orgBias >= 0
             ? "회사명의 수가 나와 맞습니다. 조직을 통해 접근하는 편이 낫습니다."
-            : "회사명의 수가 나와 어긋납니다. 개인 자격으로 접근하십시오.",
+            : "회사명의 수가 나와 어긋납니다. 개인 자격으로 접근해 보시는 편이 나아 보입니다.",
         stance: stanceOf(orgBias * 0.7),
         bias: orgBias * 0.7,
       });
@@ -749,7 +778,7 @@ function bestMeetingWindow(me: EngineProfile, person: PersonRecord, baseDate: st
     if (!best || value > best.value) best = { date: key, ctx, value };
   }
 
-  if (!best) return "다음 주에 다시 계산하십시오.";
+  if (!best) return "다음 주에 다시 계산해 보시면 좋겠습니다.";
   const slot = best.ctx.slots.find((s) => s.recommended)?.time ?? "10:00–11:30";
   const p = parseDateKey(best.date)!;
   return `${p.m}월 ${p.d}일(${weekdayLabel(p.y, p.m, p.d)}) ${slot}, 30분 이내`;
@@ -762,6 +791,7 @@ export function dailyPromptPayload(ctx: DailyContext) {
   return {
     date: ctx.date,
     weekday: ctx.weekday,
+    isWeekend: ctx.isWeekend,
     industryLabel: industry.label,
     industryField: industry.field,
     focus: industry.focus,
