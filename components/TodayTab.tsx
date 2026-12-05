@@ -2,55 +2,57 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getRepository, profileSignature } from "@/lib/repository";
-import type { CalendarDay, DailyFortune, PersonRecord, Profile } from "@/lib/types";
-import { requestDaily, requestMonth } from "@/lib/api-client";
-import { industryOf } from "@/lib/industries";
-import { diffDays, parseDateKey, todayKey, WEEKDAYS, weekdayLabel } from "@/lib/date";
-import { GradeBadge, Icon, StatusDot, StatusPill } from "@/components/ui";
+import type { DailyFortune, Profile } from "@/lib/types";
+import { requestDaily } from "@/lib/api-client";
+import { INDUSTRIES } from "@/lib/industries";
+import { parseDateKey, todayKey, weekdayLabel } from "@/lib/date";
+import { dayPillar, pillarKr } from "@/lib/ganji";
+import { STATUS_WORD } from "@/lib/status";
+import { Card, Pill } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
-import { STATUS_LABEL } from "@/lib/status";
 
-export function TodayTab({
-  profile,
-  people,
-  onOpenPeople,
-}: {
-  profile: Profile;
-  people: PersonRecord[];
-  onOpenPeople: () => void;
-}) {
+/** 슬롯 시간 문자열(14:00–16:30)을 화면용(14:00 ~ 16:30)으로 */
+function prettyTime(time: string): string {
+  return time.replace(/\s*[–-]\s*/g, " ~ ");
+}
+
+/** 행동 문장 앞에 붙은 시간대("14:00–16:30에", "…사이에")를 걷어낸다. AI 문장도 같은 규칙으로 처리. */
+function stripSlotTime(text: string): string {
+  const matched = text.match(/^\s*\d{1,2}:\d{2}\s*(?:[~∼]|[–—-])\s*\d{1,2}:\d{2}\s*(?:사이에|에는|까지|부터|에)?\s*/);
+  if (!matched) return text;
+  return text.slice(matched[0].length).trim();
+}
+
+/** 판정 문장을 쉼표 기준 두 줄로 나눠 히어로 헤드라인으로 쓴다. */
+function splitJudge(judge: string): [string, string] {
+  const idx = judge.indexOf(",");
+  if (idx > 0 && idx < judge.length - 1) {
+    return [judge.slice(0, idx + 1).trim(), judge.slice(idx + 1).trim()];
+  }
+  return [judge.trim(), ""];
+}
+
+export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPeople: () => void }) {
   const today = todayKey();
-  const industry = industryOf(profile.industry);
+  const industry = INDUSTRIES[profile.industry] ?? INDUSTRIES.office;
   const [daily, setDaily] = useState<DailyFortune | null>(null);
-  const [upcoming, setUpcoming] = useState<CalendarDay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
   const repo = useMemo(() => getRepository(), []);
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
     setError(null);
-    const p = parseDateKey(today);
 
     (async () => {
       try {
         const signature = profileSignature(profile);
-        const cached = tick === 0 ? await repo.getCachedDaily(today, signature) : null;
-        const [fortune, month] = await Promise.all([
-          cached ?? requestDaily(profile, today),
-          p ? requestMonth(profile, p.y, p.m) : Promise.resolve(null),
-        ]);
+        const cached = await repo.getCachedDaily(today, signature);
+        const fortune = cached ?? (await requestDaily(profile, today));
         if (!alive) return;
         setDaily(fortune);
         if (!cached) await repo.setCachedDaily(today, signature, fortune);
-        if (month) {
-          const next = month.days
-            .filter((d) => d.date > today && d.status === "good" && d.weekday !== "일")
-            .slice(0, 3);
-          setUpcoming(next);
-        }
       } catch {
         if (alive) setError("계산하지 못했습니다. 생년월일을 확인하십시오.");
       } finally {
@@ -61,269 +63,148 @@ export function TodayTab({
     return () => {
       alive = false;
     };
-  }, [profile, today, tick, repo]);
-
-  const nextMeeting = useMemo(() => {
-    const dated = people
-      .filter((p) => p.nextMeeting)
-      .sort((a, b) => (a.nextMeeting! < b.nextMeeting! ? -1 : 1));
-    return dated[0] ?? people[0] ?? null;
-  }, [people]);
+  }, [profile, today, repo]);
 
   const dateParts = parseDateKey(today);
-  const scoreValue = daily?.score ?? 0;
+  const dateLabel = dateParts
+    ? `${dateParts.m}월 ${dateParts.d}일 ${weekdayLabel(dateParts.y, dateParts.m, dateParts.d)}요일`
+    : "오늘";
+  const dayLabel = dateParts ? `${pillarKr(dayPillar(dateParts.y, dateParts.m, dateParts.d))}일` : "";
+
+  const bestSlot = daily?.slots.find((slot) => slot.recommended) ?? null;
+  const avoidSlot = daily?.slots.find((slot) => !slot.recommended) ?? null;
+  const [headlineA, headlineB] = daily ? splitJudge(daily.judge) : ["", ""];
+  const actionText = daily ? stripSlotTime(daily.action) : "";
+  const reasonText = daily ? (daily.reason.includes(" — ") ? daily.reason.split(" — ").slice(-1)[0] : daily.reason) : "";
+  const evidenceText = daily?.reason.includes(" — ") ? daily.reason.split(" — ")[0] : "";
 
   return (
-    <div className="animate-fade-in px-5 pb-24 pt-1">
-      <div className="mt-2 flex items-start justify-between gap-2">
-        <div className="min-w-0 pt-1.5">
-          <p className="text-[12.5px] font-medium uppercase tracking-[0.14em] text-ink/35">
-            {dateParts ? `${dateParts.y}년 ${dateParts.m}월 · ${weekdayLabel(dateParts.y, dateParts.m, dateParts.d)}요일` : ""}
+    <div className="animate-fade-in px-5 pb-32 pt-2">
+      {/* 히어로 — 카드 없이 배경 위에 직접 */}
+      <section className="flex items-start justify-between gap-0">
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="text-[14px] font-medium text-muted">
+            {dateLabel}
+            {dayLabel ? <span className="text-[#C9CCD1]"> · </span> : null}
+            {dayLabel}
           </p>
-          <h1 className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] text-ink">
-            {dateParts ? `${dateParts.m}월 ${dateParts.d}일` : "오늘"}
-          </h1>
-          <p className="mt-2.5 text-[13.5px] text-ink/45">
-            {profile.name} · {industry.chip}
-          </p>
+
+          {loading ? (
+            <div className="mt-4 h-[58px] w-[140px] animate-pulse rounded-2xl bg-[#E9EBEE]" />
+          ) : (
+            <div className="mt-3 flex items-end">
+              <span className="num text-[62px] font-bold leading-[0.82] tracking-[-0.055em] text-ink">
+                {daily?.score ?? "—"}
+              </span>
+              <span className="mb-[7px] ml-1.5 text-[21px] font-bold tracking-[-0.02em] text-ink">점</span>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="mt-5 h-[37px] w-[152px] animate-pulse rounded-full bg-[#E9EBEE]" />
+          ) : daily ? (
+            <div className="mt-5">
+              <Pill tone={daily.status === "good" ? "green" : daily.status === "avoid" ? "red" : "neutral"}>
+                오늘 {industry.fortune} {STATUS_WORD[daily.status]}
+              </Pill>
+            </div>
+          ) : null}
         </div>
-        <Mascot size={96} priority className="-mr-1 -mt-2" />
-      </div>
+
+        <Mascot size={150} priority interactive className="-mr-3 -mt-2" />
+      </section>
 
       {error ? (
-        <div className="mt-4 rounded-2xl border border-avoid/30 bg-avoid/5 px-4 py-3.5 text-[14px] text-avoid">
+        <div className="mt-6 rounded-[22px] bg-red-soft px-5 py-4 text-[13.5px] leading-relaxed text-red">
           {error}
         </div>
       ) : null}
 
-      {/* 한 줄 운세 */}
-      <section className="mt-4 rounded-2xl bg-ink px-5 py-5 text-paper shadow-lift">
-        <div className="flex items-center justify-between">
-          <p className="text-[12px] font-medium tracking-[0.16em] text-paper/45">오늘의 비즈니스 한 줄</p>
-          {daily ? (
-            <span className="rounded-full border border-bronze/40 px-2 py-0.5 text-[11.5px] text-bronze">
-              {daily.source === "ai" ? "AI 해석" : "4체계 계산"}
-            </span>
-          ) : null}
+      {loading ? (
+        <div className="mt-8 space-y-2.5">
+          <div className="h-[27px] w-[86%] animate-pulse rounded-lg bg-[#E9EBEE]" />
+          <div className="h-[27px] w-[62%] animate-pulse rounded-lg bg-[#E9EBEE]" />
+          <div className="h-[18px] w-[74%] animate-pulse rounded-md bg-[#EDEFF2]" />
         </div>
-        {loading ? (
-          <div className="mt-4 space-y-2">
-            <div className="h-4 w-11/12 animate-pulse rounded bg-white/10" />
-            <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
-          </div>
-        ) : daily ? (
-          <p className="mt-3 text-[18.5px] font-semibold leading-[1.55] tracking-[-0.02em] text-paper">
-            {daily.oneLiner}
+      ) : daily ? (
+        <>
+          <h2 className="mt-7 text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-ink">
+            {headlineA}
+            {headlineB ? (
+              <>
+                <br />
+                {headlineB}
+              </>
+            ) : null}
+          </h2>
+          <p className="mt-3 text-[15px] leading-[1.55] tracking-[-0.01em] text-muted">{daily.oneLiner}</p>
+        </>
+      ) : null}
+
+      {/* 오늘 베스트 액션 */}
+      {daily && bestSlot ? (
+        <Card className="mt-9 px-6 pb-6 pt-6">
+          <Pill tone="greenSolid" className="px-3 py-[7px] text-[12.5px]">
+            오늘 베스트 액션
+          </Pill>
+
+          <p className="num mt-4 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink">
+            {prettyTime(bestSlot.time)}
           </p>
-        ) : null}
-        <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-3">
-          {daily ? (
+          <p className="mt-2.5 text-[17.5px] font-bold leading-[1.45] tracking-[-0.025em] text-ink">
+            {actionText || daily.action}
+          </p>
+          {reasonText ? (
+            <p className="mt-2 text-[14px] leading-[1.55] text-muted">{reasonText}</p>
+          ) : null}
+
+          {avoidSlot ? (
             <>
-              <GradeBadge grade={daily.grade} tone={daily.status === "good" ? "a" : daily.status === "avoid" ? "c" : "b"} size="lg" variant="onDark" label="등급" />
-              <div className="min-w-0">
-                <p className="text-[12.5px] tracking-[0.12em] text-paper/40">의사결정 지수</p>
-                <p className="num mt-1 text-[23px] font-semibold leading-none text-paper">
-                  {scoreValue}
-                  <span className="ml-1 text-[13.5px] font-normal text-paper/40">/ 100</span>
-                </p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-paper/55">{daily.agreeLine}</p>
-              </div>
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap text-[13px] font-medium text-paper/70">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor:
-                      daily.status === "good" ? "#7FB79A" : daily.status === "avoid" ? "#D08A80" : "#D9C39A",
-                  }}
-                />
-                {STATUS_LABEL[daily.status]}
-              </span>
-            </>
-          ) : (
-            <div className="h-14 w-full animate-pulse rounded bg-white/5" />
-          )}
-        </div>
-      </section>
-
-      {/* 판정 · 이유 · 행동 */}
-      <section className="mt-3 rounded-2xl border border-line bg-white px-5 py-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <p className="text-[12.5px] font-semibold tracking-[0.14em] text-ink/40">오늘의 판단</p>
-          {daily ? <StatusPill status={daily.status} /> : null}
-        </div>
-        {daily ? (
-          <div className="mt-3.5 space-y-3">
-            <div className="grid grid-cols-[42px_1fr] items-start gap-2">
-              <span className="pt-[6px] text-[12px] font-medium tracking-[0.08em] text-ink/35">판정</span>
-              <p className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink">{daily.judge}</p>
-            </div>
-            <div className="grid grid-cols-[42px_1fr] items-start gap-2">
-              <span className="pt-[4px] text-[12px] font-medium tracking-[0.08em] text-ink/35">이유</span>
-              <p className="text-[14px] leading-[1.7] text-ink/70">{daily.reason}</p>
-            </div>
-            <div className="mt-1 border-l-[2px] border-bronze/60 bg-paper/70 py-2.5 pl-3 pr-2.5">
-              <p className="text-[11.5px] font-medium tracking-[0.12em] text-bronze/90">행동</p>
-              <p className="mt-1 text-[14px] leading-[1.65] text-ink/80">{daily.action}</p>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-3 space-y-2">
-            <div className="h-4 w-4/5 animate-pulse rounded bg-ink/10" />
-            <div className="h-3 w-full animate-pulse rounded bg-ink/5" />
-            <div className="h-3 w-2/3 animate-pulse rounded bg-ink/5" />
-          </div>
-        )}
-      </section>
-
-      {/* 4체계 교차 검증 */}
-      <section className="mt-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink">4체계 교차 검증</h2>
-          <span className="text-[12.5px] text-ink/35">사주 · 베딕 · 수비학 · 타로</span>
-        </div>
-        <div className="mt-3 space-y-2.5">
-          {loading
-            ? [0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-[74px] animate-pulse rounded-xl border border-line bg-white/60" />
-              ))
-            : daily?.systems.map((system) => (
-                <div key={system.label} className="rounded-xl border border-line bg-white px-4 py-3.5 shadow-card">
-                  <div className="flex items-center gap-2">
-                    <StatusDot status={system.stance} size={6} />
-                    <span className="text-[14px] font-semibold tracking-[0.02em] text-ink/75">{system.label}</span>
-                    <span className="ml-auto text-[12px] text-ink/30">{system.stance === "good" ? "순" : system.stance === "avoid" ? "역" : "중립"}</span>
-                  </div>
-                  <p className="num mt-1.5 text-[12.5px] leading-relaxed text-ink/45">{system.datum}</p>
-                  <p className="mt-1.5 text-[14px] leading-[1.65] text-ink/75">{system.line}</p>
-                </div>
-              ))}
-        </div>
-      </section>
-
-      {/* 오늘의 시간 */}
-      <section className="mt-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink">오늘의 시간</h2>
-          <span className="text-[12.5px] text-ink/35">일진·명식으로 계산</span>
-        </div>
-        <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          {daily?.slots.map((slot, i) => (
-            <div
-              key={`${slot.time}-${i}`}
-              className={`flex items-center gap-3 px-4 py-3.5 ${i > 0 ? "border-t border-line/60" : ""}`}
-            >
-              <span className="num w-[104px] shrink-0 text-[14px] text-ink/65">{slot.time}</span>
-              <span className="min-w-0 flex-1">
-                <span className={`block text-[14.5px] font-medium ${slot.recommended ? "text-ink" : "text-ink/45"}`}>
-                  {slot.label}
+              <div className="mt-5 h-px w-full bg-line" />
+              <div className="mt-4 flex items-center gap-2.5">
+                <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-amber" />
+                <span className="num shrink-0 text-[14px] font-semibold tracking-[-0.01em] text-[#5A5E64]">
+                  {prettyTime(avoidSlot.time)}
                 </span>
-                <span className="mt-1 block truncate text-[12.5px] text-ink/35">{slot.basis}</span>
-              </span>
-              <StatusDot status={slot.recommended ? "good" : "avoid"} size={6} />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 이번 주 택일 */}
-      <section className="mt-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink">이번 달 남은 택일</h2>
-          <span className="text-[12.5px] text-ink/35">권장일 3곳</span>
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {upcoming.length ? (
-            upcoming.map((day) => (
-              <div key={day.date} className="rounded-xl border border-line bg-white px-3 py-3 shadow-card">
-                <div className="flex items-center justify-between">
-                  <span className="num text-[12px] font-medium text-ink/45">
-                    {Number(day.date.slice(5, 7))}/{Number(day.date.slice(8, 10))} ({day.weekday})
-                  </span>
-                  <StatusDot status={day.status} size={5} />
-                </div>
-                <p className="mt-2 text-[14.5px] font-semibold leading-[1.35] tracking-[-0.01em] text-ink">{day.label}</p>
-                <p className="num mt-1.5 text-[12.5px] text-ink/40">{day.score}점</p>
+                <span className="min-w-0 truncate text-[13.5px] text-muted">이 시간엔 {avoidSlot.label}만</span>
               </div>
-            ))
-          ) : (
-            <p className="col-span-3 rounded-xl border border-dashed border-line px-4 py-3.5 text-[13.5px] leading-relaxed text-ink/40">
-              이번 달 남은 권장일이 없습니다. 캘린더에서 다음 달을 보십시오.
-            </p>
-          )}
-        </div>
-      </section>
+            </>
+          ) : null}
+        </Card>
+      ) : loading ? (
+        <Card className="mt-9 px-6 py-6">
+          <div className="h-[26px] w-[112px] animate-pulse rounded-full bg-[#EDEFF2]" />
+          <div className="mt-5 h-[30px] w-[62%] animate-pulse rounded-lg bg-[#E9EBEE]" />
+          <div className="mt-3 h-[22px] w-[88%] animate-pulse rounded-md bg-[#EDEFF2]" />
+          <div className="mt-2 h-[18px] w-[70%] animate-pulse rounded-md bg-[#EDEFF2]" />
+        </Card>
+      ) : null}
 
-      {/* 다음 미팅 */}
-      <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-        <div className="flex items-center justify-between border-b border-line/70 bg-paper/60 px-4 py-2.5">
-          <span className="text-[12px] font-semibold tracking-[0.12em] text-ink/45">다음 미팅 · 5분 브리핑</span>
-          <span className="text-[12.5px] font-medium text-bronze">
-            {nextMeeting?.nextMeeting
-              ? diffDays(today, nextMeeting.nextMeeting) >= 0
-                ? `${diffDays(today, nextMeeting.nextMeeting)}일 전`
-                : `${Math.abs(diffDays(today, nextMeeting.nextMeeting))}일 지남`
-              : "일정 없음"}
+      {/* 블랙 배너 — 궁합 */}
+      <button
+        onClick={onOpenPeople}
+        className="mt-4 flex w-full items-center justify-between gap-3 rounded-[26px] bg-night px-6 py-5 text-left active:opacity-90"
+      >
+        <span className="min-w-0">
+          <span className="block text-[12.5px] font-medium leading-snug text-white/45">
+            오늘 만날 사람, 생일 몰라도 바로 확인
           </span>
-        </div>
-        {nextMeeting ? (
-          <button onClick={onOpenPeople} className="w-full px-4 py-4 text-left">
-            <div className="flex items-center gap-2">
-              <span className="num text-[15.5px] font-semibold tracking-tight text-ink">
-                {nextMeeting.nextMeeting ? `${Number(nextMeeting.nextMeeting.slice(5, 7))}/${Number(nextMeeting.nextMeeting.slice(8, 10))}` : "미정"}
-              </span>
-              <span className="h-3 w-px bg-line" />
-              <span className="text-[15px] font-medium text-ink">{nextMeeting.name}</span>
-              <span className="ml-auto rounded-full bg-paper px-1.5 py-0.5 text-[11.5px] text-ink/45">{nextMeeting.relation}</span>
-            </div>
-            <p className="mt-2 text-[14px] leading-[1.65] text-ink/65">
-              {nextMeeting.org || "소속 미입력"} · {industry.meetingNote}
-            </p>
-            <span className="mt-3 flex w-full items-center justify-between border-t border-line/60 pt-3 text-[13.5px] font-medium text-ink/50">
-              브리핑 1장 보기
-              <Icon name="chevron" size={12} className="text-ink/25" />
-            </span>
-          </button>
-        ) : (
-          <div className="px-4 py-5">
-            <p className="text-[14px] leading-[1.7] text-ink/55">
-              인물을 추가하면 미팅 전 먹히는 접근과 피할 마찰을 계산해 둡니다.
-            </p>
-            <button
-              onClick={onOpenPeople}
-              className="mt-3 rounded-lg border border-line px-3.5 py-2 text-[13.5px] font-medium text-ink/65"
-            >
-              인물 추가
-            </button>
-          </div>
-        )}
-      </section>
+          <span className="mt-1.5 block text-[17px] font-bold leading-snug tracking-[-0.03em] text-white">
+            거래처 · 팀원 궁합 물어보기
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-green px-5 py-3 text-[14px] font-bold leading-none text-white">
+          보기
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5" />
+          </svg>
+        </span>
+      </button>
 
-      <div className="mt-4 flex items-center justify-between rounded-xl border border-line/70 bg-paper/50 px-3 py-2">
-        <p className="num text-[11.5px] leading-relaxed text-ink/35">
-          {daily?.pillarText ?? "명식 계산 중"}
-          <br />
-          {daily?.transitText ?? ""}
-        </p>
-        <button
-          onClick={() => {
-            setDaily(null);
-            setTick((n) => n + 1);
-          }}
-          className="ml-2 flex shrink-0 items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1.5 text-[12px] text-ink/50"
-        >
-          <Icon name="today" size={11} />
-          다시
-        </button>
-      </div>
-      <p className="mt-2 px-1 text-center text-[11.5px] leading-relaxed text-ink/30">
-        사주는 절기표 기준 삼주·사주, 베딕은 라히리 아얀암사 근사값으로 계산합니다. 판단은 참고 자료입니다.
+      <p className="mt-6 px-2 text-center text-[11.5px] leading-[1.7] text-faint">
+        {evidenceText ? `${evidenceText} · ` : ""}
+        판단은 참고 자료이며 결정은 본인 몫입니다.
       </p>
     </div>
   );
-}
-
-export function weekdayShort(dateStr: string): string {
-  const p = parseDateKey(dateStr);
-  if (!p) return "";
-  return WEEKDAYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()];
 }

@@ -4,23 +4,28 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * 비서무당 마스코트 — 3D 라벤더 퍼 캐릭터.
- * 눈 깜빡임과 금테 안경 고쳐 쓰는 동작을 이미지 프레임 전환으로 재생한다.
- * 모든 프레임은 같은 좌표계(1254x1254)로 만들어져 겹쳐도 어긋나지 않는다.
+ * 눈 깜빡임과 금테 안경 고쳐 쓰는 동작을 이미지 프레임 전환으로 재생하고,
+ * 숨쉬는 듯한 float 위에 터치하면 살짝 튀는 spring 반응을 얹는다.
+ * 모든 프레임은 같은 좌표계(560x560)로 만들어져 겹쳐도 어긋나지 않는다.
  */
 export function Mascot({
   size = 96,
   variant = "hero",
   className = "",
   priority = false,
+  interactive = false,
 }: {
   size?: number;
   variant?: "hero" | "compact";
   className?: string;
   priority?: boolean;
+  interactive?: boolean;
 }) {
   const [blink, setBlink] = useState(false);
   const [adjust, setAdjust] = useState(false);
+  const [poked, setPoked] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const pokeTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -72,63 +77,91 @@ export function Mascot({
     return () => {
       alive = false;
       timers.forEach((t) => window.clearTimeout(t));
+      if (pokeTimer.current) window.clearTimeout(pokeTimer.current);
     };
   }, [reduced]);
 
+  const poke = () => {
+    if (reduced) return;
+    if (pokeTimer.current) window.clearTimeout(pokeTimer.current);
+    setPoked(false);
+    window.requestAnimationFrame(() => setPoked(true));
+    pokeTimer.current = window.setTimeout(() => setPoked(false), 700);
+  };
+
   const isCompact = variant === "compact";
   const shadow = isCompact
-    ? "drop-shadow(0 2px 3px rgba(76,44,120,0.22))"
-    : "drop-shadow(0 14px 22px rgba(76,44,120,0.20))";
+    ? "drop-shadow(0 2px 3px rgba(76,44,120,0.20))"
+    : "drop-shadow(0 18px 26px rgba(76,44,120,0.18))";
 
-  return (
-    <div
-      className={`pointer-events-none relative shrink-0 select-none ${className}`}
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
+  const art = (
+    <div className="relative h-full w-full select-none" aria-hidden="true">
       <div className="absolute inset-0" style={{ filter: shadow }}>
         <div className={`absolute inset-0 ${reduced ? "" : "mascot-float"}`}>
-          <div className={`absolute inset-0 ${adjust && !reduced ? "mascot-tilt" : ""}`}>
-            {/* 눈 뜬 프레임 */}
-            <img
-              src="/mascot/mascot-body.webp"
-              alt=""
-              width={size}
-              height={size}
-              draggable={false}
-              fetchPriority={priority ? "high" : "auto"}
-              className="absolute inset-0 h-full w-full object-contain transition-opacity duration-[110ms] ease-out"
-              style={{ opacity: blink ? 0 : 1 }}
-            />
-            {/* 눈 감은 프레임 */}
-            <img
-              src="/mascot/mascot-body-blink.webp"
-              alt=""
-              width={size}
-              height={size}
-              draggable={false}
-              className="absolute inset-0 h-full w-full object-contain transition-opacity duration-[110ms] ease-out"
-              style={{ opacity: blink ? 1 : 0 }}
-            />
-            {/* 금테 안경 — 살짝 밀어 올렸다 제자리로 */}
-            <img
-              src="/mascot/mascot-glasses.webp"
-              alt=""
-              width={size}
-              height={size}
-              draggable={false}
-              className="absolute inset-0 h-full w-full object-contain"
-              style={{
-                transform: adjust
-                  ? "translateY(-3.2%) scale(1.02) rotate(-0.6deg)"
-                  : "translateY(0) scale(1) rotate(0deg)",
-                transition: "transform 300ms cubic-bezier(.34,1.4,.64,1)",
-                transformOrigin: "50% 50%",
-              }}
-            />
+          <div className={`absolute inset-0 ${poked && !reduced ? "mascot-pop" : ""}`}>
+            <div className={`absolute inset-0 ${adjust && !reduced ? "mascot-tilt" : ""}`}>
+              {/* 눈 뜬 프레임 */}
+              <img
+                src="/mascot/mascot-body.webp"
+                alt=""
+                width={size}
+                height={size}
+                draggable={false}
+                fetchPriority={priority ? "high" : "auto"}
+                className="absolute inset-0 h-full w-full object-contain transition-opacity duration-[110ms] ease-out"
+                style={{ opacity: blink ? 0 : 1 }}
+              />
+              {/* 눈 감은 프레임 */}
+              <img
+                src="/mascot/mascot-body-blink.webp"
+                alt=""
+                width={size}
+                height={size}
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-contain transition-opacity duration-[110ms] ease-out"
+                style={{ opacity: blink ? 1 : 0 }}
+              />
+              {/* 금테 안경 — 살짝 밀어 올렸다 제자리로 */}
+              <img
+                src="/mascot/mascot-glasses.webp"
+                alt=""
+                width={size}
+                height={size}
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-contain"
+                style={{
+                  transform: adjust
+                    ? "translateY(-3.2%) scale(1.02) rotate(-0.6deg)"
+                    : "translateY(0) scale(1) rotate(0deg)",
+                  transition: "transform 300ms cubic-bezier(.34,1.4,.64,1)",
+                  transformOrigin: "50% 50%",
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
+  );
+
+  if (!interactive) {
+    return (
+      <div className={`pointer-events-none shrink-0 ${className}`} style={{ width: size, height: size }}>
+        {art}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onPointerDown={poke}
+      onClick={poke}
+      aria-label="비서무당 마스코트 — 눌러 보기"
+      className={`shrink-0 rounded-[32px] outline-none focus-visible:ring-2 focus-visible:ring-green/40 ${className}`}
+      style={{ width: size, height: size }}
+    >
+      {art}
+    </button>
   );
 }

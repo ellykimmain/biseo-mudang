@@ -11,6 +11,10 @@ export interface StatusCopy {
 export interface Industry {
   key: IndustryKey;
   label: string;
+  /** 헤더 모드 알약에 쓰는 짧은 이름 (예: 대표 모드) */
+  mode: string;
+  /** 오늘 상태 배지에 쓰는 운 이름 (예: 계약운) */
+  fortune: string;
   chip: string;
   desc: string;
   field: string;
@@ -30,6 +34,8 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
   office: {
     key: "office",
     label: "직장인·팀장",
+    mode: "직장인 모드",
+    fortune: "보고운",
     chip: "직장인",
     desc: "보고 · 승진 · 미팅 · 이직",
     field: "보고·이직",
@@ -59,6 +65,8 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
   ceo: {
     key: "ceo",
     label: "법인·스타트업 대표",
+    mode: "대표 모드",
+    fortune: "계약운",
     chip: "법인·대표",
     desc: "투자 · 계약 · 핵심 인력",
     field: "투자·계약",
@@ -88,6 +96,8 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
   owner: {
     key: "owner",
     label: "자영업·매장 사장",
+    mode: "사장 모드",
+    fortune: "장사운",
     chip: "매장 사장",
     desc: "오픈 · 임대차 · 채용",
     field: "임대차·채용",
@@ -117,6 +127,8 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
   doctor: {
     key: "doctor",
     label: "병원·클리닉 원장",
+    mode: "원장 모드",
+    fortune: "진료운",
     chip: "병원 원장",
     desc: "개원 · 인증 · 장비 도입",
     field: "개원·장비",
@@ -146,6 +158,8 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
   freelancer: {
     key: "freelancer",
     label: "프리랜서·영업",
+    mode: "프리랜서 모드",
+    fortune: "수주운",
     chip: "프리랜서",
     desc: "제안 · 견적 · 계약",
     field: "제안·견적",

@@ -44,10 +44,10 @@ function Shell() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#F0EEE9]">
-        <div className="flex flex-col items-center gap-3">
-          <Mascot size={78} priority />
-          <p className="text-[14px] text-ink/40">명식을 읽는 중…</p>
+      <div className="grid min-h-screen place-items-center bg-canvas">
+        <div className="flex flex-col items-center gap-4">
+          <Mascot size={104} priority />
+          <p className="text-[13.5px] font-medium text-faint">명식을 읽는 중…</p>
         </div>
       </div>
     );
@@ -55,8 +55,8 @@ function Shell() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#F0EEE9]">
-        <div className="mx-auto min-h-screen w-full max-w-md bg-paper">
+      <div className="min-h-screen bg-canvas">
+        <div className="mx-auto min-h-screen w-full max-w-[440px] bg-canvas">
           <Onboarding onDone={(next) => void saveProfile(next)} />
         </div>
       </div>
@@ -66,14 +66,17 @@ function Shell() {
   const industry = INDUSTRIES[profile.industry] ?? INDUSTRIES.office;
 
   return (
-    <div className="min-h-screen bg-[#F0EEE9]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col bg-paper shadow-[0_0_60px_-20px_rgba(15,23,42,0.25)]">
+    <div className="min-h-screen bg-canvas">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[440px] flex-col bg-canvas">
+        <BrandRow
+          modeLabel={industry.mode}
+          onMode={() => setPickerOpen(true)}
+          onSettings={() => setTab("settings")}
+        />
+
         <main className="flex-1">
-          <div className="px-5 pt-3">
-            <BrandRow industryLabel={industry.chip} onIndustry={() => setPickerOpen(true)} meta="판단 비서" />
-          </div>
           {tab === "today" ? (
-            <TodayTab profile={profile} people={people} onOpenPeople={() => setTab("people")} />
+            <TodayTab profile={profile} onOpenPeople={() => setTab("people")} />
           ) : null}
           {tab === "calendar" ? <CalendarTab profile={profile} slots={slots} onToggleSlot={toggleSlot} /> : null}
           {tab === "people" ? (

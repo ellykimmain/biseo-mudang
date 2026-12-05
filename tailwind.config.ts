@@ -5,15 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0F172A",
-        "ink-soft": "#3F4A5F",
-        bronze: "#B08D57",
-        "bronze-soft": "#F1E9DB",
-        paper: "#FAFAF8",
-        line: "#E6E3DB",
-        good: "#2F6B4F",
-        hold: "#8A7A55",
-        avoid: "#8C3A32",
+        canvas: "#F6F7F9",
+        card: "#FFFFFF",
+        ink: "#111111",
+        muted: "#767676",
+        faint: "#A9ADB3",
+        line: "#EEF0F2",
+        green: "#00704A",
+        "green-deep": "#005C3C",
+        "green-soft": "#E9F4EF",
+        amber: "#D99A00",
+        "amber-soft": "#FBF3E2",
+        red: "#D14343",
+        "red-soft": "#FCECEC",
+        night: "#0D0D0D",
       },
       fontFamily: {
         sans: [
@@ -27,11 +32,12 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.18)",
-        lift: "0 18px 45px -24px rgba(15,23,42,0.55)",
+        card: "0 4px 20px rgba(0,0,0,0.04)",
+        lift: "0 12px 32px rgba(0,0,0,0.08)",
+        tab: "0 -6px 24px rgba(17,17,17,0.045)",
       },
       borderRadius: {
-        xl2: "18px",
+        card: "28px",
       },
     },
   },
