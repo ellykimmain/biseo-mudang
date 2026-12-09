@@ -29,11 +29,25 @@ const KEYS = {
   profile: "biseo-mudang.profile.v1",
   people: "biseo-mudang.people.v1",
   slots: "biseo-mudang.slots.v1",
-  // v3: 일진 라벨(dayLabel)이 응답에 추가됐다 — 이전 캐시는 버린다.
-  daily: "biseo-mudang.cache.daily.v3",
-  compatibility: "biseo-mudang.cache.compat.v2",
+  // v4: 판단 문구를 전면 개정했다 — 예전 캐시(딱딱한 지시문)는 버린다.
+  daily: "biseo-mudang.cache.daily.v4",
+  compatibility: "biseo-mudang.cache.compat.v3",
   legacyIndustry: "biseo-mudang.industry",
 };
+
+/** 문구 개정 전에 쌓인 캐시 — 새 키로 바꾸면서 한 번 지운다. */
+const STALE_KEYS = ["biseo-mudang.cache.daily.v3", "biseo-mudang.cache.compat.v2"];
+
+function dropStaleCaches() {
+  if (!canUseStorage()) return;
+  for (const key of STALE_KEYS) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // 저장소를 못 쓰는 브라우저는 그냥 넘어간다
+    }
+  }
+}
 
 function canUseStorage(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -56,6 +70,10 @@ function writeJson(key: string, value: unknown) {
 }
 
 export class LocalRepository implements FortuneRepository {
+  constructor() {
+    dropStaleCaches();
+  }
+
   async getProfile(): Promise<Profile | null> {
     const saved = readJson<Profile | null>(KEYS.profile, null);
     if (saved && saved.birthDate) return saved;
