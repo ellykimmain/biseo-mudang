@@ -250,7 +250,7 @@ export const INDUSTRY_RULES: Record<IndustryKey, IndustryRules> = {
         ],
         action: [
           "{slot}에는 가까운 사람과의 시간이나 휴식으로 채우시면 좋겠습니다. 일은 월요일에 다시 보셔도 늦지 않습니다.",
-          "{slot}에는 서명이나 지출을 잠시 내려 두시고, 산책이라도 다녀오시면 좋겠습니다.",
+          "{slot}에는 큰 결정이나 지출을 잠시 내려 두시고, 산책이라도 다녀오시면 좋겠습니다.",
         ],
       },
     },
@@ -535,7 +535,7 @@ export const INDUSTRY_RULES: Record<IndustryKey, IndustryRules> = {
         ],
         reason: [
           "{evidence} — 쉬는 날의 여유가 다음 주 집중으로 이어집니다.",
-          "{evidence} — 흐름이 잠시 멈춰 있는 날입니다. 채우기보다 비워 두시면 좋겠습니다.",
+          "{evidence} — 흐름이 잠시 멈춘 날이니, 어설피 시작하지 않으시면 좋겠습니다.",
         ],
         action: [
           "{slot}에는 작업 파일만 정리해 두시고, 새 일은 월요일로 넘기셔도 괜찮습니다.",
