@@ -34,7 +34,7 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
     mode: "대표 모드",
     fortune: "계약운",
     chip: "법인·대표",
-    desc: "투자 · 계약 · 핵심 인력",
+    desc: "큰 결정 · 계약 · 핵심 인력",
   },
   owner: {
     key: "owner",
@@ -56,9 +56,9 @@ export const INDUSTRIES: Record<IndustryKey, Industry> = {
     key: "freelancer",
     label: "프리랜서·영업",
     mode: "프리랜서 모드",
-    fortune: "수주운",
+    fortune: "작업운",
     chip: "프리랜서",
-    desc: "제안 · 견적 · 계약",
+    desc: "집중 · 일정 · 컨디션 · 대화",
   },
 };
 
