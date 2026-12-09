@@ -69,6 +69,23 @@ API가 없거나 느리면 브라우저가 같은 `engine.ts`로 즉시 계산�
   교차점을 이분법으로 찾아 계산.
 - **수비학·타로**: 시드 기반 결정적 계산(새로고침해도 같은 날 결과 동일).
 
+## 분석 (GA4)
+
+- 속성 `biseo-mudang` · 웹 스트림 `https://biseo-mudang.vercel.app` · 측정 ID **`G-QYC2785TTZ`** (계정 `ellykimmain@gmail.com`).
+- `app/layout.tsx` → `components/GoogleAnalytics.tsx`가 `gtag.js`를 `afterInteractive`로 1회 로드하고 `lib/gtag.ts`의 `trackEvent()`로 이벤트를 보냅니다.
+- 측정 ID는 `NEXT_PUBLIC_GA_ID` 환경변수로 교체할 수 있고, 없으면 코드 기본값(`lib/gtag.ts`)을 씁니다.
+
+| 이벤트 | 발생 지점 | 파라미터 |
+| --- | --- | --- |
+| `birth_submit` | 온보딩 `계산 시작`, 설정의 명식 수정 저장 | `entry`(onboarding/settings_edit), `industry`, `has_birth_time` |
+| `tab_switch` | 하단 4탭 전환 | `tab`, `from` |
+| `feature_select` | 업종·역할(모드) 선택 — 헤더 시트·설정 | `feature`, `industry` |
+| `compatibility_check` | 궁합 인물 선택·추가로 궁합 계산 실행 | `relation`, `has_birth_date` |
+| `calendar_date_select` | 3색 달력 날짜 선택 | `date`, `status` |
+| `share_or_cta_click` | 오늘 화면 궁합 유도 배너(CTA) | `target` |
+
+실시간 확인: GA4 → 보고서 → 실시간(Realtime)에서 `이벤트 이름` 카드로 확인. 배포 직후에는 최대 수십 분 지연될 수 있습니다.
+
 ## 알려진 한계
 
 - 절입 **당일** 출생은 절입 시각을 날짜 단위로 반올림해 월건이 하루 어긋날 수 있습니다(그 외 날짜 정확).

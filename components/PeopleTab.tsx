@@ -6,6 +6,7 @@ import { requestCompatibility } from "@/lib/api-client";
 import { todayKey } from "@/lib/date";
 import { STATUS_HEX } from "@/lib/status";
 import { Card, Footnote, Icon, Label, Modal, Pill, Sheet, Toggle } from "@/components/ui";
+import { trackEvent } from "@/lib/gtag";
 
 const RELATIONS: Relation[] = ["거래처", "직원", "동료", "상사", "투자자"];
 
@@ -40,6 +41,10 @@ export function PeopleTab({
     let alive = true;
     setLoading(true);
     setCompat(null);
+    trackEvent("compatibility_check", {
+      relation: person.relation,
+      has_birth_date: Boolean(person.birthDate),
+    });
     requestCompatibility(profile, person, todayKey())
       .then((data) => {
         if (alive) setCompat(data);

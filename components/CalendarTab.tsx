@@ -9,6 +9,7 @@ import { STATUS_HEX, STATUS_LABEL } from "@/lib/status";
 import { resolveMascotMood } from "@/lib/mascot";
 import { Card, Icon, Label, Pill, StatusPill } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
+import { trackEvent } from "@/lib/gtag";
 
 const WEEK_HEAD = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -134,7 +135,10 @@ export function CalendarTab({
             return (
               <button
                 key={key}
-                onClick={() => setSelected(key)}
+                onClick={() => {
+                  setSelected(key);
+                  trackEvent("calendar_date_select", { date: key, status: st });
+                }}
                 aria-label={`${longDateLabel(key)} · ${STATUS_LABEL[st]}`}
                 aria-pressed={isSel}
                 className="flex h-[50px] w-full flex-col items-center justify-center"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { IndustryKey, Profile } from "@/lib/types";
 import { IndustryOptions } from "@/components/IndustryOptions";
 import { Toggle } from "@/components/ui";
+import { trackEvent } from "@/lib/gtag";
 import { Mascot } from "@/components/Mascot";
 
 export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
@@ -18,6 +19,11 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
 
   const submit = () => {
     if (!canFinish || !industry) return;
+    trackEvent("birth_submit", {
+      entry: "onboarding",
+      industry,
+      has_birth_time: !unknownTime && Boolean(birthTime),
+    });
     onDone({
       name: name.trim(),
       birthDate,

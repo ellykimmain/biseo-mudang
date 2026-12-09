@@ -5,6 +5,7 @@ import type { IndustryKey, Profile } from "@/lib/types";
 import { INDUSTRIES, INDUSTRY_ORDER, industryOf } from "@/lib/industries";
 import { longDateLabel } from "@/lib/date";
 import { Card, Icon, Label, Modal, Pill, Sheet, Toggle } from "@/components/ui";
+import { trackEvent } from "@/lib/gtag";
 
 export function SettingsTab({
   profile,
@@ -27,6 +28,10 @@ export function SettingsTab({
   const [birthTime, setBirthTime] = useState(profile.birthTime ?? "");
 
   const save = async () => {
+    trackEvent("birth_submit", {
+      entry: "settings_edit",
+      has_birth_time: !unknownTime && Boolean(birthTime),
+    });
     await onChangeProfile({
       ...profile,
       name: name.trim() || profile.name,
@@ -192,6 +197,7 @@ export function SettingsTab({
               <button
                 key={key}
                 onClick={async () => {
+                  trackEvent("feature_select", { feature: "industry_mode", industry: key });
                   await onChangeProfile({ ...profile, industry: key });
                   setIndustryOpen(false);
                 }}

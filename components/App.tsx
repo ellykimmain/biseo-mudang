@@ -12,6 +12,7 @@ import { SettingsTab } from "@/components/SettingsTab";
 import { Onboarding } from "@/components/Onboarding";
 import { Mascot } from "@/components/Mascot";
 import { IndustryOptions } from "@/components/IndustryOptions";
+import { trackEvent } from "@/lib/gtag";
 
 export default function App() {
   return (
@@ -101,7 +102,9 @@ function Shell() {
         <TabBar
           active={tab}
           onChange={(next) => {
+            if (next === tab) return;
             if (next === "people" && tab === "people") setPeopleNonce((n) => n + 1);
+            trackEvent("tab_switch", { tab: next, from: tab });
             setTab(next);
           }}
         />
@@ -117,6 +120,7 @@ function Shell() {
           <IndustryOptions
             current={profile.industry}
             onPick={(key: IndustryKey) => {
+              trackEvent("feature_select", { feature: "industry_mode", industry: key });
               void saveProfile({ ...profile, industry: key });
               setPickerOpen(false);
             }}

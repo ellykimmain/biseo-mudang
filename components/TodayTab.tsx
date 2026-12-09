@@ -11,6 +11,7 @@ import { STATUS_WORD } from "@/lib/status";
 import { holidayName, isWeekend, resolveMascotMood } from "@/lib/mascot";
 import { Card, Pill } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
+import { trackEvent } from "@/lib/gtag";
 
 /** 슬롯 시간 문자열(14:00–16:30)을 화면용(14:00 ~ 16:30)으로 */
 function prettyTime(time: string): string {
@@ -196,7 +197,10 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
 
       {/* 블랙 배너 — 궁합 */}
       <button
-        onClick={onOpenPeople}
+        onClick={() => {
+          trackEvent("share_or_cta_click", { target: "compat_banner" });
+          onOpenPeople();
+        }}
         className="mt-4 flex w-full items-center justify-between gap-3 rounded-[26px] bg-night px-6 py-5 text-left active:opacity-90"
       >
         <span className="min-w-0">
