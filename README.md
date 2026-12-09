@@ -60,7 +60,7 @@ npm run build && npm start   # 프로덕션 빌드 확인
 | `POST /api/fortune/daily` | `{ profile, date }` | `DailyFortune` (AI 또는 규칙 문장, `source` 표시) |
 | `POST /api/fortune/calendar` | `{ profile, year, month }` | `CalendarMonth` (31일 판정·점수·근거) |
 | `POST /api/fortune/compatibility` | `{ profile, person, date?, interpret? }` | `Compatibility` (점수·등급·접근/마찰·타이밍·근거). `interpret:false`면 AI 문장 생략 |
-| `POST /api/ocr/card` | `{ image: dataURL }` | `{ ok, method: "gemini"\|"ocr", card: { name, org, title, phone, email, address, rawText } }` |
+| `POST /api/ocr/card` | `{ image: dataURL }` | `{ ok, method: "gemini", card: {...} }` — 키가 없으면 `{ ok:false, reason:"no_key" }` 로 돌려주고 화면이 브라우저 OCR 로 넘어감 |
 
 화면은 이 API만 봅니다(`lib/api-client.ts`). 브라우저에서 계산하는 경로는 없앴습니다 —
 네트워크가 끊기면 계산을 대신하지 않고 "다시 확인해 달라"는 안내만 띄웁니다.
@@ -114,9 +114,11 @@ F12로 클라이언트 번들을 열어도 만세력·베딕·수비학·타로 
 - Gemini 키가 없으면 규칙 문장으로 동작합니다. 실제 AI 문장 품질은 키를 넣고 확인해야 합니다.
 - 캘린더 후보 등록은 로컬 상태만 바꿉니다(구글 캘린더 쓰기는 2단계).
 - 요금제는 화면만 있습니다(프로 결제 연동 전). PDF·푸시도 아직 화면만 있습니다.
-- 명함 OCR: `GEMINI_API_KEY`가 있으면 Vision으로, 없으면 서버의 tesseract.js(kor+eng)로 읽습니다.
-  언어 데이터는 `public/tessdata/*.traineddata.gz`에 들어 있고 `outputFileTracingIncludes`로 함수에 함께 실립니다.
-  손글씨·비뚤어진 촬영은 정확도가 떨어지니 저장 전 화면에서 반드시 확인해야 합니다.
+- 명함 OCR: `GEMINI_API_KEY`가 있으면 서버 Gemini Vision이, 없으면 기기에서 tesseract.js(kor+eng)가 읽습니다.
+  · 브라우저 OCR 은 워커·코어를 jsdelivr에서, 언어 데이터(`public/tessdata/*.traineddata.gz`)를 같은 사이트에서 받습니다.
+  · 첫 한 장은 내려받느라 2~5초, 다음부터는 1초 안쪽입니다(기기 성능에 따라 달라짐). 네트워크가 막히면 읽지 못합니다.
+  · 서버 함수에서 tesseract 를 돌리면 콜드 스타트·메모리 때문에 응답이 끊겨(Vercel 60초 초과) 기기 연산으로 옮겼습니다.
+  · 손글씨·비뚤어진 촬영은 정확도가 떨어지니 저장 전 화면에서 반드시 확인해야 합니다.
 - 생일이 월·일만 있으면 사주 대신 태양궁·계절·생일 수비학·타로 3체계로 계산합니다(연도를 넣으면 4체계로 올라감).
 
 ## 다음 단계

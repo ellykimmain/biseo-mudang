@@ -102,15 +102,17 @@ export interface CardFields {
 
 export interface CardOcrResult {
   ok: boolean;
-  method?: "gemini" | "ocr";
+  method?: "gemini";
   card?: CardFields;
+  /** ok:false 일 때 이유 — no_key 면 화면이 브라우저 OCR 로 넘어간다 */
+  reason?: "no_key" | "vision_failed";
   error?: string;
 }
 
-/** 명함 사진(data URL)을 서버로 보내 글자를 읽어 온다. OCR 은 15초를 넘기기도 한다. */
+/** 명함 사진(data URL)을 서버로 보낸다. Gemini 키가 없으면 `reason:"no_key"` 로 돌아온다. */
 export async function requestCardOcr(image: string): Promise<CardOcrResult> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const res = await fetch("/api/ocr/card", {
       method: "POST",
@@ -126,9 +128,9 @@ export async function requestCardOcr(image: string): Promise<CardOcrResult> {
     return data ?? { ok: false, error: "명함을 읽지 못했습니다." };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
-      return { ok: false, error: "명함 읽기가 조금 늦습니다. 사진을 조금 작게 찍어 다시 올려 주시겠어요?" };
+      return { ok: false, reason: "vision_failed" };
     }
-    return { ok: false, error: "연결이 잠시 끊긴 듯합니다. 다시 한 번 확인해 주시겠어요?" };
+    return { ok: false, reason: "vision_failed" };
   } finally {
     clearTimeout(timer);
   }

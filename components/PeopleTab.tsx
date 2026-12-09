@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BirthPrecision, Compatibility, PersonRecord, Profile, Relation } from "@/lib/types";
 import { birthPrecisionOf } from "@/lib/types";
 import { requestCardOcr, requestCompatibility } from "@/lib/api-client";
+import { readCardInBrowser } from "@/lib/ocr/client";
 import { profileSignature } from "@/lib/repository";
 import { todayKey } from "@/lib/date";
 import { STATUS_HEX } from "@/lib/status";
@@ -479,8 +480,8 @@ export function PeopleTab({
 
 type CardState =
   | { status: "idle" }
-  | { status: "reading" }
-  | { status: "done"; filled: number; rawText: string; method?: "gemini" | "ocr" }
+  | { status: "reading"; label: string; ratio: number }
+  | { status: "done"; filled: number; rawText: string; method: "gemini" | "browser" }
   | { status: "error"; message: string };
 
 function AddPersonForm({
@@ -518,7 +519,7 @@ function AddPersonForm({
 
   const handleFile = async (file: File | null) => {
     if (!file) return;
-    setCard({ status: "reading" });
+    setCard({ status: "reading", label: "명함을 준비하는 중", ratio: 0 });
     setShowRaw(false);
     trackEvent("feature_select", { feature: "card_ocr", step: "upload" });
     try {
@@ -527,22 +528,35 @@ function AddPersonForm({
         shrinkImage(file, 420, 0.62).catch(() => null),
       ]);
       if (thumb && thumb.length < 90000) setCardImage(thumb);
-      const result = await requestCardOcr(payload);
-      if (!result.ok || !result.card) {
-        setCard({ status: "error", message: result.error ?? "명함을 읽지 못했습니다." });
-        return;
+
+      // 1) 서버에 Gemini 키가 있으면 Vision 이 읽는다.
+      const server = await requestCardOcr(payload);
+      const fromServer = server.ok && server.card ? server.card : null;
+      let fields = fromServer;
+      let method: "gemini" | "browser" = "gemini";
+
+      // 2) 키가 없거나 실패하면 기기에서 tesseract(한국어+영어) 로 읽는다.
+      if (!fields) {
+        method = "browser";
+        fields = await readCardInBrowser(payload, (label, ratio) =>
+          setCard({ status: "reading", label, ratio }),
+        );
       }
-      const fields = result.card;
-      if (fields.name) setName((prev) => prev || fields.name);
-      if (fields.org) setOrg((prev) => prev || fields.org);
-      if (fields.title) setTitle((prev) => prev || fields.title);
-      if (fields.phone) setPhone((prev) => prev || fields.phone);
-      if (fields.email) setEmail((prev) => prev || fields.email);
-      if (fields.address) setAddress((prev) => prev || fields.address);
-      setCard({ status: "done", filled: fields.filled, rawText: fields.rawText, method: result.method });
-      trackEvent("feature_select", { feature: "card_ocr", step: "done", filled: fields.filled });
+
+      const read = fields;
+      if (read.name) setName((prev) => prev || read.name);
+      if (read.org) setOrg((prev) => prev || read.org);
+      if (read.title) setTitle((prev) => prev || read.title);
+      if (read.phone) setPhone((prev) => prev || read.phone);
+      if (read.email) setEmail((prev) => prev || read.email);
+      if (read.address) setAddress((prev) => prev || read.address);
+      setCard({ status: "done", filled: read.filled, rawText: read.rawText, method });
+      trackEvent("feature_select", { feature: "card_ocr", step: "done", filled: read.filled });
     } catch {
-      setCard({ status: "error", message: "사진을 읽지 못했습니다. 다른 사진으로 다시 시도해 주시겠어요?" });
+      setCard({
+        status: "error",
+        message: "사진을 읽지 못했습니다. 밝은 곳에서 다시 찍거나, 칸을 직접 채워 주세요.",
+      });
     } finally {
       if (cameraRef.current) cameraRef.current.value = "";
       if (albumRef.current) albumRef.current.value = "";
@@ -617,10 +631,18 @@ function AddPersonForm({
           />
 
           {card.status === "reading" ? (
-            <p className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-green">
-              <span className="h-[6px] w-[6px] animate-pulse rounded-full bg-green" />
-              명함에서 글자를 읽는 중…
-            </p>
+            <div className="mt-3">
+              <p className="flex items-center gap-2 text-[12px] font-semibold text-green">
+                <span className="h-[6px] w-[6px] animate-pulse rounded-full bg-green" />
+                {card.label}…
+              </p>
+              <div className="mt-1.5 h-[4px] w-full overflow-hidden rounded-full bg-white">
+                <span
+                  className="block h-full rounded-full bg-green/70 transition-[width] duration-300"
+                  style={{ width: `${Math.round(Math.min(1, Math.max(0.04, card.ratio)) * 100)}%` }}
+                />
+              </div>
+            </div>
           ) : null}
 
           {card.status === "done" ? (
