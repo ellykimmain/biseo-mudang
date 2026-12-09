@@ -29,7 +29,8 @@ const KEYS = {
   profile: "biseo-mudang.profile.v1",
   people: "biseo-mudang.people.v1",
   slots: "biseo-mudang.slots.v1",
-  daily: "biseo-mudang.cache.daily.v2",
+  // v3: 일진 라벨(dayLabel)이 응답에 추가됐다 — 이전 캐시는 버린다.
+  daily: "biseo-mudang.cache.daily.v3",
   compatibility: "biseo-mudang.cache.compat.v2",
   legacyIndustry: "biseo-mudang.industry",
 };
