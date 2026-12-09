@@ -69,11 +69,67 @@ export async function requestMonth(profile: Profile, year: number, month: number
   return postJson<CalendarMonth>("/api/fortune/calendar", { profile, year, month });
 }
 
-/** 인물 궁합 — 생년월일이 없으면 이름·회사명 기반으로 서버가 계산한다. */
+/** 인물 궁합 — 생년월일이 없으면 이름·회사명 기반으로 서버가 계산한다.
+ *
+ * interpret:false 면 AI 해석 문장을 건너뛰고 계산값만 받는다(명함첩 목록의 오늘 점수용).
+ */
 export async function requestCompatibility(
   profile: Profile,
   person: PersonRecord,
   date: string,
+  options: { interpret?: boolean } = {},
 ): Promise<Compatibility> {
-  return postJson<Compatibility>("/api/fortune/compatibility", { profile, person, date });
+  return postJson<Compatibility>("/api/fortune/compatibility", {
+    profile,
+    person,
+    date,
+    interpret: options.interpret !== false,
+  });
+}
+
+/* ── 명함 OCR ───────────────────────────────────── */
+
+export interface CardFields {
+  name: string;
+  org: string;
+  title: string;
+  phone: string;
+  email: string;
+  address: string;
+  filled: number;
+  rawText: string;
+}
+
+export interface CardOcrResult {
+  ok: boolean;
+  method?: "gemini" | "ocr";
+  card?: CardFields;
+  error?: string;
+}
+
+/** 명함 사진(data URL)을 서버로 보내 글자를 읽어 온다. OCR 은 15초를 넘기기도 한다. */
+export async function requestCardOcr(image: string): Promise<CardOcrResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  try {
+    const res = await fetch("/api/ocr/card", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image }),
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    const data = (await res.json().catch(() => null)) as CardOcrResult | null;
+    if (!res.ok) {
+      return { ok: false, error: data?.error ?? "명함을 읽지 못했습니다. 잠시 뒤 다시 시도해 주시겠어요?" };
+    }
+    return data ?? { ok: false, error: "명함을 읽지 못했습니다." };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      return { ok: false, error: "명함 읽기가 조금 늦습니다. 사진을 조금 작게 찍어 다시 올려 주시겠어요?" };
+    }
+    return { ok: false, error: "연결이 잠시 끊긴 듯합니다. 다시 한 번 확인해 주시겠어요?" };
+  } finally {
+    clearTimeout(timer);
+  }
 }

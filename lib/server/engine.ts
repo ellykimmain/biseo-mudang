@@ -39,6 +39,7 @@ import {
   vimshottari,
 } from "./vedic";
 import { PersonalNumbers, lifePathNumber, nameNumber, numberBias, numberMeaning, pairScore, personalNumbers } from "./numerology";
+import { monthDayNumbers, parseMonthDay, seasonBias, seasonOf, sunSignBias, sunSignOf } from "./zodiac";
 import { DrawnCard, cardLabel, drawCard } from "./tarot";
 import type {
   CalendarDay,
@@ -588,10 +589,12 @@ function approachFor(seed: "chung" | "yukhap" | "press" | "neutral", relation: P
 export function computeCompatibility(me: EngineProfile, person: PersonRecord, baseDate = todayKey()): Compatibility {
   const birth = person.birthDate ? parseDateKey(person.birthDate) : null;
   const myBirth = parseDateKey(me.birthDate);
+  // 연도를 모르고 월·일만 아는 상대 — 사주 대신 별자리·계절로 보정한다.
+  const monthDay = !birth && person.birthMonthDay ? parseMonthDay(person.birthMonthDay) : null;
   const systems: SystemReading[] = [];
   let score = 58;
   let approachSeed: "chung" | "yukhap" | "press" | "neutral" = "neutral";
-  let basis: "birth" | "name-only" = "name-only";
+  let basis: Compatibility["basis"] = "name-only";
 
   const myLife = myBirth ? lifePathNumber(me.birthDate) : 0;
   const myName = nameNumber(me.name);
@@ -656,6 +659,54 @@ export function computeCompatibility(me: EngineProfile, person: PersonRecord, ba
         96,
       ),
     );
+  } else if (monthDay && myBirth) {
+    // 월·일만 아는 상대 — 태양궁·계절·생일 수비학·타로로 본다.
+    // 해를 몰라도 흔들리지 않는 값만 쓴다.
+    basis = "month-day";
+    const myPillars = buildPillars(myBirth.y, myBirth.m, myBirth.d, me.birthTime);
+    const mySign = sunSignOf(myBirth.m, myBirth.d);
+    const theirSign = sunSignOf(monthDay.m, monthDay.d);
+    const theirSeason = seasonOf(monthDay.m);
+    const signPair = sunSignBias(mySign, theirSign);
+    const season = seasonBias(theirSeason, myPillars.dayMasterElement);
+    const zodiacBias = clamp(signPair.bias * 0.7 + season.bias * 0.3, -1, 1);
+
+    systems.push({
+      key: "zodiac",
+      label: "별자리 · 계절",
+      datum: `상대 태양궁 ${theirSign.kr}(${theirSign.element}) · ${monthDay.m}월생(${theirSeason.label}·${theirSeason.element}) / 내 태양궁 ${mySign.kr}(${mySign.element})`,
+      line: `${signPair.text}. ${season.text}.`,
+      stance: stanceOf(zodiacBias),
+      bias: zodiacBias,
+    });
+
+    if (signPair.bias < -0.3) approachSeed = "chung";
+    else if (signPair.bias > 0.4) approachSeed = "yukhap";
+    else if (zodiacBias < 0) approachSeed = "press";
+
+    const mdNumbers = monthDayNumbers(monthDay.m, monthDay.d);
+    const theirPair = pairScore(myLife || myName.number, mdNumbers.monthDay);
+    const mdBias = clamp((theirPair - 60) / 40, -1, 1);
+    systems.push({
+      key: "numerology",
+      label: "생일 수비학",
+      datum: `상대 생일수 ${mdNumbers.monthDay} (${monthDay.m}월 ${monthDay.d}일 · 일수 ${mdNumbers.day}) — 내 운명수 ${myLife || myName.number}와 궁합 ${theirPair}점`,
+      line: `${numberMeaning(mdNumbers.monthDay).title}의 수입니다. ${numberMeaning(mdNumbers.monthDay).business}`,
+      stance: stanceOf(mdBias),
+      bias: mdBias,
+    });
+
+    const card = drawCard(`${person.name}|${person.birthMonthDay}|${me.birthDate}`);
+    systems.push({
+      key: "tarot",
+      label: "관계 타로",
+      datum: `${cardLabel(card)} · ${card.arcana.keyword}`,
+      line: card.reading,
+      stance: stanceOf(card.bias),
+      bias: card.bias,
+    });
+
+    score = Math.round(clamp(52 + 40 * (zodiacBias * 0.45 + mdBias * 0.3 + card.bias * 0.25), 18, 94));
   } else {
     // 생년월일 미상 — 성명 획수 수비학 + 회사명 + 타로
     basis = "name-only";
@@ -733,12 +784,16 @@ export function computeCompatibility(me: EngineProfile, person: PersonRecord, ba
   const summary =
     basis === "birth"
       ? `${person.name} — ${score}점. 사주·베딕·수비학·타로 네 체계로 본 결과입니다.`
-      : `${person.name} — 생년월일 없이 이름·회사명·타로로 본 결과입니다(${score}점). 날짜를 알면 정확도가 올라갑니다.`;
+      : basis === "month-day"
+        ? `${person.name} — ${score}점. 생일(월·일)로 별자리·계절을, 이름으로 수비학·타로를 봤습니다.`
+        : `${person.name} — 생년월일 없이 이름·회사명·타로로 본 결과입니다(${score}점). 날짜를 알면 정확도가 올라갑니다.`;
 
   const note =
     basis === "birth"
       ? `${systems[0].line} ${systems[0].datum.split("/")[1]?.trim() ?? ""} 미팅은 ${timing}.`
-      : `이름 ${theirName.total}획의 수와 회사명, 관계 카드가 가리키는 결입니다. 회사·직책·메모를 채우면 접근법이 더 좁혀집니다.`;
+      : basis === "month-day"
+        ? `${systems[0].line} 해를 알면 사주까지 더해 볼 수 있으니, 명함 뒷면이나 대화에서 한 번 확인해 보시면 어떨까요? 미팅은 ${timing}.`
+        : `이름 ${theirName.total}획의 수와 회사명, 관계 카드가 가리키는 결입니다. 회사·직책·메모를 채우면 접근법이 더 좁혀집니다.`;
 
   return {
     personId: person.id,

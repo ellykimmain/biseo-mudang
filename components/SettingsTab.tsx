@@ -98,26 +98,63 @@ export function SettingsTab({
       </Group>
 
       <Group title="요금제">
-        {[
-          { name: "무료", price: "0원", desc: "하루 1회 판단 · 인물 3명", current: true },
-          { name: "프로", price: "9,900원", desc: "무제한 판단 · 캘린더 연동 · PDF", current: false },
-          { name: "팀", price: "29,000원", desc: "구성원 5명 · 공유 인물 노트", current: false },
-        ].map((plan, i) => (
-          <div key={plan.name} className={`flex items-center justify-between gap-3 px-5 py-4 ${i > 0 ? "border-t border-line" : ""}`}>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[15px] font-semibold text-ink">{plan.name}</span>
-                {plan.current ? (
-                  <Pill tone="green" className="px-2 py-1 text-[10.5px]">
-                    현재
-                  </Pill>
-                ) : null}
-              </div>
-              <p className="mt-0.5 text-[12.5px] text-muted">{plan.desc}</p>
+        {/* 무료 */}
+        <div className="px-5 pb-4 pt-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[15.5px] font-semibold text-ink">무료</span>
+              <Pill tone="green" className="px-2 py-1 text-[10.5px]">
+                현재
+              </Pill>
             </div>
-            <span className="num shrink-0 text-[14.5px] font-bold text-ink">{plan.price}</span>
+            <span className="num shrink-0 text-[14.5px] font-bold text-ink">0원</span>
           </div>
-        ))}
+          <ul className="mt-2.5 space-y-1.5">
+            {["오늘의 운세", "기본 택일", "맛보기 궁합 (인물 3명)"].map((item) => (
+              <li key={item} className="flex items-center gap-2 text-[13px] text-[#4C5056]">
+                <span className="h-[4px] w-[4px] shrink-0 rounded-full bg-green/50" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* 프로 */}
+        <div className="border-t border-line bg-green-soft/60 px-5 pb-5 pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[15.5px] font-bold text-green">프로</span>
+              <Pill tone="greenSolid" className="px-2 py-1 text-[10.5px]">
+                12월 한정 첫 달 100원
+              </Pill>
+            </div>
+            <span className="num shrink-0 text-[15px] font-bold text-green">월 3,900원</span>
+          </div>
+          <ul className="mt-2.5 space-y-1.5">
+            {[
+              "명함 사진 자동 등록",
+              "내 명함첩 무제한",
+              "거래처 궁합",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2 text-[13px] font-medium text-[#2F4A3E]">
+                <span className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full bg-green/10 text-green">
+                  <Icon name="check" size={9} strokeWidth={3} />
+                </span>
+                {item}
+              </li>
+            ))}
+            <li className="flex items-center gap-2 text-[13px] text-[#5F6F66]">
+              <span className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full bg-black/5 text-[#8A9691]">
+                <Icon name="check" size={9} strokeWidth={3} />
+              </span>
+              구글 캘린더 연동
+              <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#7B857F]">준비 중</span>
+            </li>
+          </ul>
+          <p className="mt-3 rounded-[14px] bg-white/70 px-3 py-2 text-[11.5px] leading-[1.6] text-[#5F6F66]">
+            결제 연결을 준비하고 있습니다. 열리는 대로 12월 한정 첫 달 100원 혜택을 그대로 적용해 드립니다.
+          </p>
+        </div>
       </Group>
 
       <button

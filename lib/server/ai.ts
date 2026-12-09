@@ -146,7 +146,7 @@ export async function interpretCompatibility(
   person: PersonRecord,
   systems: SystemReading[],
   score: number,
-  basis: "birth" | "name-only",
+  basis: "birth" | "month-day" | "name-only",
 ): Promise<{ note: string | null; source: "ai" | "rules" }> {
   if (!geminiEnabled()) return { note: null, source: "rules" };
 
@@ -159,7 +159,13 @@ ${BUTLER_VOICE}
 [자료]
 상대: ${person.name} / ${person.org || "소속 미상"} ${person.title || ""} / 관계: ${person.relation}
 메모: ${person.memo || "없음"}
-생년월일: ${basis === "birth" ? person.birthDate : "모름(이름·회사명 기반)"}
+생년월일: ${
+  basis === "birth"
+    ? person.birthDate
+    : basis === "month-day"
+      ? `${person.birthMonthDay} (월·일만 앎 — 연도 모름)`
+      : "모름(이름·회사명 기반)"
+}
 점수: ${score}
 체계: ${JSON.stringify(systems.map((s) => ({ label: s.label, datum: s.datum, stance: s.stance })))}
 

@@ -4,7 +4,10 @@ export type IndustryKey = "ceo" | "owner" | "doctor" | "freelancer" | "office";
 
 export type Status = "good" | "hold" | "avoid";
 
-export type SystemKey = "saju" | "vedic" | "numerology" | "tarot";
+export type SystemKey = "saju" | "vedic" | "numerology" | "tarot" | "zodiac";
+
+/** 인물의 생일을 어디까지 아는지 */
+export type BirthPrecision = "full" | "month-day" | "none";
 
 export type Stance = "good" | "hold" | "avoid";
 
@@ -93,12 +96,32 @@ export interface PersonRecord {
   title: string;
   relation: Relation;
   memo: string;
+  /** 연·월·일을 모두 알 때만 채운다 (YYYY-MM-DD) */
   birthDate: string | null;
+  /** 월·일만 알 때 (MM-DD) — 사주 대신 별자리·계절로 보정한다 */
+  birthMonthDay?: string | null;
+  /** HH:MM, 모르면 null */
   birthTime: string | null;
+  /** 생일을 어디까지 아는지. 없으면 birthDate 유무로 판단한다 */
+  birthPrecision?: BirthPrecision;
+  /** 명함에서 읽은 연락처 */
+  phone?: string;
+  email?: string;
+  address?: string;
+  /** 명함 사진 썸네일(data URL) — 기기에만 저장 */
+  cardImage?: string | null;
   /** 다음 미팅 날짜 (YYYY-MM-DD), 없으면 null */
   nextMeeting?: string | null;
   createdAt: string;
   history?: { date: string; note: string }[];
+}
+
+/** 인물의 생일 정보만 뽑아 쓰는 헬퍼 */
+export function birthPrecisionOf(person: PersonRecord): BirthPrecision {
+  if (person.birthPrecision) return person.birthPrecision;
+  if (person.birthDate) return "full";
+  if (person.birthMonthDay) return "month-day";
+  return "none";
 }
 
 export interface Compatibility {
@@ -113,7 +136,7 @@ export interface Compatibility {
   friction: string[];
   note: string;
   systems: SystemReading[];
-  basis: "birth" | "name-only";
+  basis: "birth" | "month-day" | "name-only";
   source: "ai" | "rules";
   generatedAt: string;
 }
