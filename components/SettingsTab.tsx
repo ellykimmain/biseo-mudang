@@ -145,7 +145,7 @@ export function SettingsTab({
               inputMode="numeric"
               pattern="[0-9]*"
               value={birthDate}
-              placeholder="예: 19840920"
+              placeholder="예: 20010101"
               maxLength={10}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, "").slice(0, 8);

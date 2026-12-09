@@ -464,7 +464,7 @@ function AddPersonForm({
                   inputMode="numeric"
                   pattern="[0-9]*"
                   value={birth}
-                  placeholder="19900314"
+                  placeholder="20010101"
                   maxLength={10}
                   onChange={(e) => {
                     const digits = e.target.value.replace(/\D/g, "").slice(0, 8);

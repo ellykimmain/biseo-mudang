@@ -6,7 +6,9 @@ import { requestDaily, requestMonth } from "@/lib/api-client";
 import { INDUSTRIES } from "@/lib/industries";
 import { dateKey, longDateLabel, parseDateKey, shiftMonth, todayKey } from "@/lib/date";
 import { STATUS_HEX, STATUS_LABEL } from "@/lib/status";
+import { resolveMascotMood } from "@/lib/mascot";
 import { Card, Icon, Label, Pill, StatusPill } from "@/components/ui";
+import { Mascot } from "@/components/Mascot";
 
 const WEEK_HEAD = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -73,6 +75,8 @@ export function CalendarTab({
 
   const selectedDay = month?.days.find((d) => d.date === selected) ?? null;
   const dayStatus = detail?.status ?? selectedDay?.status ?? "hold";
+  // 선택한 날짜의 마스코트 — 주말·공휴일·기념일이 점수보다 먼저다.
+  const mood = resolveMascotMood(selected, detail?.score ?? selectedDay?.score ?? null);
 
   const move = (delta: number) => {
     const next = shiftMonth(cursor.y, cursor.m, delta);
@@ -172,11 +176,14 @@ export function CalendarTab({
 
       <Card className="mt-4 px-6 pb-6 pt-6">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[19px] font-bold tracking-[-0.03em] text-ink">{longDateLabel(selected)}</h3>
-          <StatusPill
-            status={dayStatus}
-            label={dayStatus === "good" ? "권장일" : dayStatus === "avoid" ? "회피일" : "보류"}
-          />
+          <h3 className="min-w-0 text-[19px] font-bold tracking-[-0.03em] text-ink">{longDateLabel(selected)}</h3>
+          <div className="flex shrink-0 items-center gap-1">
+            <Mascot size={58} mood={mood} />
+            <StatusPill
+              status={dayStatus}
+              label={dayStatus === "good" ? "권장일" : dayStatus === "avoid" ? "회피일" : "보류"}
+            />
+          </div>
         </div>
 
         {detail ? (

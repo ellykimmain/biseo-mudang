@@ -8,6 +8,7 @@ import { INDUSTRIES } from "@/lib/industries";
 import { parseDateKey, todayKey, weekdayLabel } from "@/lib/date";
 import { dayPillar, pillarKr } from "@/lib/ganji";
 import { STATUS_WORD } from "@/lib/status";
+import { holidayName, isWeekend, resolveMascotMood } from "@/lib/mascot";
 import { Card, Pill } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
 
@@ -78,6 +79,17 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
   const reasonText = daily ? (daily.reason.includes(" — ") ? daily.reason.split(" — ").slice(-1)[0] : daily.reason) : "";
   const evidenceText = daily?.reason.includes(" — ") ? daily.reason.split(" — ")[0] : "";
 
+  // 마스코트 표정 — 크리스마스 · 동지 · 주말/공휴일이 점수보다 먼저다.
+  const mood = resolveMascotMood(today, daily?.score ?? null);
+  const moodNote =
+    mood === "christmas"
+      ? "크리스마스 · 트리로 변신"
+      : mood === "dongji"
+        ? "동지 · 팥죽 한 그릇"
+        : mood === "weekend"
+          ? `${holidayName(today) ?? (isWeekend(today) ? "주말" : "")} · 이불 속에서`
+          : null;
+
   return (
     <div className="animate-fade-in px-5 pb-32 pt-2">
       {/* 히어로 — 카드 없이 배경 위에 직접 */}
@@ -109,9 +121,11 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
               </Pill>
             </div>
           ) : null}
+
+          {moodNote ? <p className="mt-2 text-[12px] font-medium text-faint">{moodNote}</p> : null}
         </div>
 
-        <Mascot size={150} priority interactive className="-mr-3 -mt-2" />
+        <Mascot size={150} mood={mood} priority interactive className="-mr-3 -mt-2" />
       </section>
 
       {error ? (
