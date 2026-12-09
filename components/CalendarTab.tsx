@@ -13,7 +13,7 @@ import { trackEvent } from "@/lib/gtag";
 
 const WEEK_HEAD = ["일", "월", "화", "수", "목", "금", "토"];
 
-const STANCE_KR: Record<string, string> = { good: "순", hold: "중립", avoid: "역" };
+const STANCE_KR: Record<string, string> = { good: "힘 실림", hold: "지켜봄", avoid: "조심" };
 
 export function CalendarTab({
   profile,
@@ -173,7 +173,7 @@ export function CalendarTab({
             </span>
           ))}
           <span className="num text-[11.5px] text-faint">
-            {month ? `권장 ${month.goodCount} · 회피 ${month.avoidCount}` : ""}
+            {month ? `좋은 날 ${month.goodCount} · 쉬어갈 날 ${month.avoidCount}` : ""}
           </span>
         </div>
       </Card>
@@ -183,10 +183,7 @@ export function CalendarTab({
           <h3 className="min-w-0 text-[19px] font-bold tracking-[-0.03em] text-ink">{longDateLabel(selected)}</h3>
           <div className="flex shrink-0 items-center gap-1">
             <Mascot size={68} mood={mood} className="-my-1" />
-            <StatusPill
-              status={dayStatus}
-              label={dayStatus === "good" ? "권장일" : dayStatus === "avoid" ? "회피일" : "보류"}
-            />
+            <StatusPill status={dayStatus} label={STATUS_LABEL[dayStatus]} />
           </div>
         </div>
 
@@ -270,7 +267,7 @@ export function CalendarTab({
               </div>
               {detail.status === "avoid" ? (
                 <p className="mt-3 text-[12.5px] leading-relaxed text-red/80">
-                  이 날은 등록을 조금 미루시는 편이 좋겠습니다. 다음 권장일을 살펴보시면 어떨까요?
+                  이 날은 등록을 조금 미루시는 편이 좋겠습니다. 다음 좋은 날을 살펴보시면 어떨까요?
                 </p>
               ) : null}
             </div>
@@ -301,7 +298,7 @@ export function CalendarTab({
         </div>
       ) : null}
       <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-faint">
-        {industry.label} 기준. 3색은 사주·베딕·수비학·타로를 합쳐 본 결과입니다.
+        {industry.label} 기준. 3색은 사주·베딕·수비학·타로를 겹쳐 본 결과입니다.
       </p>
     </div>
   );

@@ -30,10 +30,11 @@ const FORBIDDEN = [
   { label: "찬드라슈타마 문장", needle: "찬드라슈타마" },
   // 타로
   { label: "타로 해석문(바보)", needle: "빈손으로 나서도" },
-  // 해석 문구(업종 카피)
-  { label: "대표 모드 판정문", needle: "확답은 내일로" },
-  { label: "직장인 모드 판단문", needle: "보고는 한 가지로" },
-  { label: "원장 모드 카피", needle: "장비 도입은 오늘" },
+  // 해석 문구(업종 카피) — 문구를 고칠 때 이 표식도 같이 바꿔야 검사가 헛돌지 않는다.
+  { label: "대표 모드 판정문", needle: "오늘 계약이 있다면" },
+  { label: "직장인 모드 판단문", needle: "결론부터 짧게 말씀하시면" },
+  { label: "원장 모드 카피", needle: "상담이나 장비 미팅이 있다면" },
+  { label: "프리랜서 모드 카피", needle: "잠깐 중간에 휴식이 필요한 하루입니다" },
   // 판단 결과 문구
   { label: "일진 표기", needle: "일진 " },
 ];
@@ -68,14 +69,21 @@ for (const file of files) {
 }
 
 // 서버 번들에는 엔진이 있어야 한다(검사 자체가 헛돌지 않도록 하는 교차 확인).
+// 위 해석 문구 표식이 서버에 실제로 남아 있는지도 같이 본다 — 문구를 고치고 표식을 안 고치면 검사가 무의미해진다.
 const serverDir = join(dist, "server");
 let serverHasEngine = false;
+let serverText = "";
 try {
   const serverFiles = walk(serverDir);
-  serverHasEngine = serverFiles.some((f) => readFileSync(f, "utf8").includes("찬드라슈타마"));
+  serverText = serverFiles.map((f) => readFileSync(f, "utf8")).join("\n");
+  serverHasEngine = serverText.includes("찬드라슈타마");
 } catch {
   serverHasEngine = false;
 }
+
+const staleNeedles = FORBIDDEN.filter(
+  (rule) => rule.label.endsWith("카피") || rule.label.endsWith("판정문") || rule.label.endsWith("판단문"),
+).filter((rule) => serverHasEngine && !serverText.includes(rule.needle));
 
 console.log(`검사 대상: ${files.length}개 클라이언트 청크 (${(bytes / 1024).toFixed(1)} kB)`);
 console.log(`서버 번들에 엔진 포함: ${serverHasEngine ? "예" : "아니오"}`);
@@ -88,6 +96,13 @@ if (hits.length) {
 
 if (!serverHasEngine) {
   console.error("\n✗ 서버 번들에서 엔진을 찾지 못했습니다. 빌드 경로를 확인하세요.");
+  process.exit(1);
+}
+
+if (staleNeedles.length) {
+  console.error("\n✗ 해석 문구 표식이 오래되었습니다 — 서버 번들에서 찾지 못했습니다:");
+  for (const rule of staleNeedles) console.error(`  - ${rule.label} ("${rule.needle}")`);
+  console.error("  scripts/verify-client-bundle.mjs 의 표식을 현재 문구로 바꾸세요.");
   process.exit(1);
 }
 
