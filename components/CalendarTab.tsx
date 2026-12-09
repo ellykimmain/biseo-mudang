@@ -178,7 +178,7 @@ export function CalendarTab({
         <div className="flex items-center justify-between gap-2">
           <h3 className="min-w-0 text-[19px] font-bold tracking-[-0.03em] text-ink">{longDateLabel(selected)}</h3>
           <div className="flex shrink-0 items-center gap-1">
-            <Mascot size={58} mood={mood} />
+            <Mascot size={68} mood={mood} className="-my-1" />
             <StatusPill
               status={dayStatus}
               label={dayStatus === "good" ? "권장일" : dayStatus === "avoid" ? "회피일" : "보류"}
