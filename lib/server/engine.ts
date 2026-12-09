@@ -4,7 +4,9 @@
  * AI 해석이 붙어도 이 계산값을 벗어나지 않는다.
  */
 
-import { addDays, dateKey, daysInMonth, longDateLabel, parseDateKey, todayKey, weekdayLabel, weekdayOf } from "./date";
+import "server-only";
+
+import { addDays, dateKey, daysInMonth, longDateLabel, parseDateKey, todayKey, weekdayLabel, weekdayOf } from "../date";
 import {
   GAN_ELEMENT,
   HOUR_RANGES,
@@ -16,11 +18,12 @@ import {
   buildPillars,
   ganIndexOf,
   hourLabel,
+  pillarKr,
   relationLabel,
   zhiIndexOf,
   zhiRelation,
 } from "./ganji";
-import { INDUSTRIES, Industry, industryOf, labelsOf, statusCopyOf } from "./industries";
+import { ServerIndustry, labelsOf, serverIndustry, statusCopyOf } from "./industry-copy";
 import {
   DASHA_LORD_KR,
   DashaPeriod,
@@ -49,7 +52,7 @@ import type {
   Status,
   Stance,
   SystemReading,
-} from "./types";
+} from "../types";
 
 export interface EngineProfile {
   name: string;
@@ -265,7 +268,7 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
         ? `${agree}개 체계가 조심하라고 말합니다. 오늘은 한 걸음 물러서 계시면 어떨까요?`
         : `${agree}개 체계가 잠시 지켜보자는 쪽입니다. 조금만 더 두고 보시면 어떨까요?`;
 
-  const industry = industryOf(profile.industry);
+  const industry = serverIndustry(profile.industry);
   const slots = pickSlots(industry, startPillars.dayMasterElement, dayBranch, status, isWeekend);
 
   const evidence = numbers
@@ -305,7 +308,7 @@ export function computeDailyContext(profile: EngineProfile, dateStr: string): Da
 /* ── 택일 시간 슬롯 ─────────────────────────────── */
 
 function pickSlots(
-  industry: Industry,
+  industry: ServerIndustry,
   dayMasterElement: string,
   todayBranch: number,
   status: Status,
@@ -432,7 +435,7 @@ export interface RulesCopy {
 }
 
 export function rulesCopy(ctx: DailyContext): RulesCopy {
-  const industry = industryOf(ctx.profile.industry);
+  const industry = serverIndustry(ctx.profile.industry);
   const copy = statusCopyOf(industry, ctx.status, ctx.isWeekend);
   const slot = ctx.slots.find((s) => s.recommended)?.time ?? "10:00–11:30";
   const avoidSlot = ctx.slots.find((s) => !s.recommended)?.time ?? "16:00–17:30";
@@ -464,6 +467,7 @@ export function toDailyFortune(ctx: DailyContext, override?: Partial<RulesCopy>,
     agreeLine: ctx.agreeLine,
     slots: ctx.slots,
     industry: ctx.profile.industry,
+    dayLabel: `${pillarKr(ctx.todayPillars.day)}일`,
     source,
     generatedAt: new Date().toISOString(),
     pillarText: pillarSummary(ctx),
@@ -498,7 +502,7 @@ export function computeMonth(profile: EngineProfile, year: number, month: number
   const p = parseDateKey(profile.birthDate);
   if (!p) return null;
   const total = daysInMonth(year, month);
-  const industry = industryOf(profile.industry);
+  const industry = serverIndustry(profile.industry);
   const days: CalendarDay[] = [];
 
   for (let day = 1; day <= total; day += 1) {
@@ -787,7 +791,7 @@ function bestMeetingWindow(me: EngineProfile, person: PersonRecord, baseDate: st
 /* ── AI 프롬프트용 자료 ─────────────────────────── */
 
 export function dailyPromptPayload(ctx: DailyContext) {
-  const industry = industryOf(ctx.profile.industry);
+  const industry = serverIndustry(ctx.profile.industry);
   return {
     date: ctx.date,
     weekday: ctx.weekday,
@@ -859,5 +863,3 @@ export function elementProfileText(pillars: Pillars): string {
   const note = `${excess.length ? `${excess.join("·")} 과다` : ""}${excess.length && missing.length ? " / " : ""}${missing.length ? `${missing.join("·")} 결핍` : ""}`;
   return `${total}자 기준 ${head}${note ? ` → ${note}` : " → 고른 분포"}`;
 }
-
-export { INDUSTRIES, industryOf };

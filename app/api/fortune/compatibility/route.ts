@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { computeCompatibility, toEngineProfile } from "@/lib/engine";
-import { interpretCompatibility } from "@/lib/ai";
+import { computeCompatibility, toEngineProfile } from "@/lib/server/engine";
+import { interpretCompatibility } from "@/lib/server/ai";
 import type { PersonRecord, Profile } from "@/lib/types";
 import { todayKey } from "@/lib/date";
 

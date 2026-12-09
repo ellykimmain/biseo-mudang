@@ -6,7 +6,6 @@ import type { DailyFortune, Profile } from "@/lib/types";
 import { requestDaily } from "@/lib/api-client";
 import { INDUSTRIES } from "@/lib/industries";
 import { parseDateKey, todayKey, weekdayLabel } from "@/lib/date";
-import { dayPillar, pillarKr } from "@/lib/ganji";
 import { STATUS_WORD } from "@/lib/status";
 import { holidayName, isWeekend, resolveMascotMood } from "@/lib/mascot";
 import { Card, Pill } from "@/components/ui";
@@ -71,7 +70,8 @@ export function TodayTab({ profile, onOpenPeople }: { profile: Profile; onOpenPe
   const dateLabel = dateParts
     ? `${dateParts.m}월 ${dateParts.d}일 ${weekdayLabel(dateParts.y, dateParts.m, dateParts.d)}요일`
     : "오늘";
-  const dayLabel = dateParts ? `${pillarKr(dayPillar(dateParts.y, dateParts.m, dateParts.d))}일` : "";
+  // 일진(예: 정사일)은 서버가 계산해 내려준다 — 브라우저에는 만세력 표가 없다.
+  const dayLabel = daily?.dayLabel ?? "";
 
   const bestSlot = daily?.slots.find((slot) => slot.recommended) ?? null;
   const avoidSlot = daily?.slots.find((slot) => !slot.recommended) ?? null;

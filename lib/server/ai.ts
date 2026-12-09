@@ -5,8 +5,10 @@
  * 말투는 '집사' — AI가 명령조나 허세 용어를 돌려주면 그 문장은 버리고 규칙 문장을 쓴다.
  */
 
+import "server-only";
+
 import { DailyContext, RulesCopy, dailyPromptPayload } from "./engine";
-import { Compatibility, PersonRecord, SystemReading } from "./types";
+import { Compatibility, PersonRecord, SystemReading } from "../types";
 
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-2.5-flash"];

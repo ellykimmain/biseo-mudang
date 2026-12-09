@@ -56,7 +56,7 @@ export function CalendarTab({
     let alive = true;
     setLoadingDetail(true);
     setDetail(null);
-    requestDaily(profile, selected, false)
+    requestDaily(profile, selected, { interpret: false })
       .then((data) => {
         if (alive) setDetail(data);
       })

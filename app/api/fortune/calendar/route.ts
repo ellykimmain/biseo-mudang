@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { computeMonth, toEngineProfile } from "@/lib/engine";
+import { computeMonth, toEngineProfile } from "@/lib/server/engine";
 import type { Profile } from "@/lib/types";
 
 export const dynamic = "force-dynamic";

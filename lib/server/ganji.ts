@@ -6,7 +6,9 @@
  * 1930–2035년 전 날짜를 대조해 검증했다.
  */
 
-import { dayOfYear } from "./date";
+import "server-only";
+
+import { dayOfYear } from "../date";
 import { JIEQI_DOY, JIEQI_START_YEAR, JIEQI_END_YEAR } from "./jieqi-table";
 
 export const GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"] as const;

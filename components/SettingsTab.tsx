@@ -81,7 +81,7 @@ export function SettingsTab({
         <div className="px-5 py-4">
           <p className="text-[15px] font-semibold text-ink">사주 · 베딕 · 수비학 · 타로</p>
           <p className="mt-1.5 text-[12.5px] leading-[1.65] text-muted">
-            모두 기기에서 실제 계산합니다. Gemini 키가 설정된 서버에서는 해석 문장만 AI가 다듬습니다.
+            사주·베딕·수비학·타로 계산은 서버에서만 돌아갑니다. 화면은 결과만 받아 그리니, 계산식과 해석 문구는 브라우저에 남지 않습니다.
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {["만세력 절기표", "라히리 아얀암사", "개인일수", "메이저 아르카나"].map((tag) => (

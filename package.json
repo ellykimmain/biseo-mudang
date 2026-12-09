@@ -5,13 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "verify:bundle": "node scripts/verify-client-bundle.mjs",
+    "snapshot:api": "node scripts/api-snapshot.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "next": "^15.5.29",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",

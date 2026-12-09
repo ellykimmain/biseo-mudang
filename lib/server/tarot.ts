@@ -3,6 +3,8 @@
  * 해석은 집사 톤 — 단정 대신 여지를 두고, "~듯합니다 / ~어떨까요?"로 건넨다.
  */
 
+import "server-only";
+
 export interface Arcana {
   index: number;
   name: string;

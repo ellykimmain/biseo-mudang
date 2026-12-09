@@ -43,6 +43,8 @@ export interface DailyFortune {
   agreeLine: string;
   slots: FortuneSlot[];
   industry: IndustryKey;
+  /** 화면에 표시하는 오늘 일진 (예: "정사일") — 서버가 계산해 내려준다 */
+  dayLabel: string;
   source: "ai" | "rules";
   generatedAt: string;
   /** 화면 하단 각주용 — 계산된 명식·일진 요약 */

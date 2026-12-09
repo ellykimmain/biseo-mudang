@@ -1,6 +1,8 @@
 /* 수비학 — 생년월일 수비학 + 한글 이름 획수 수비학 */
 
-import { parseDateKey } from "./date";
+import "server-only";
+
+import { parseDateKey } from "../date";
 
 export interface PersonalNumbers {
   lifePath: number;

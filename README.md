@@ -21,16 +21,19 @@ npm run build && npm start   # 프로덕션 빌드 확인
 
 ## 1단계에서 구현된 것
 
-### 1. 실제 계산 엔진 (`lib/`)
+### 1. 실제 계산 엔진 (`lib/server/` — 서버 전용)
+계산모듈은 전부 `lib/server/` 아래에 있고 첫 줄에 `import "server-only"` 가 붙습니다.
+클라이언트 컴포넌트가 실수로 import 하면 빌드가 바로 실패하고, 브라우저 번들에는 들어가지 않습니다.
+
 | 파일 | 내용 |
 | --- | --- |
-| `ganji.ts` + `jieqi-table.ts` | 만세력. 1930–2035년 12절(節) 입절일 표로 월건을 나누고, 율리우스일로 일진을 계산. 시주는 일간·시지로 산출, 출생시간이 없으면 삼주 분석 |
+| `server/ganji.ts` + `server/jieqi-table.ts` | 만세력. 1930–2035년 12절(節) 입절일 표로 월건을 나누고, 율리우스일로 일진을 계산. 시주는 일간·시지로 산출, 출생시간이 없으면 삼주 분석 |
 | `engine.ts` 사주 파트 | 오행 분포·과다/결핍, 일간과 오늘 천간의 생극, 일지·월지·세운의 충·육합·삼합 |
-| `vedic.ts` | Meeus 급수로 태양·달 황경, 지평 고도 스캔으로 상승궁, 라히리 아얀암사, 27 나크샤트라·파다, 티티, 비므쇼타리 다샤 |
-| `numerology.ts` | 운명수·개인년/월/일수, 한글 이름 획수(초성·중성·종성) 수비학, 숫자 궁합표 |
-| `tarot.ts` | 메이저 아르카나 22장. 날짜·이름 시드로 결정적 추첨(같은 날 같은 결과), 정/역방향 해석 |
-| `engine.ts` | 4체계 교차 검증 → 의사결정 지수·3색 판정, 업무 시간대 택일 슬롯, 인물 궁합, 월간 캘린더 |
-| `ai.ts` | Gemini로 문장만 다듬음. 계산값 밖의 사실을 만들지 않도록 프롬프트 고정, 실패 시 규칙 문장 폴백 |
+| `server/vedic.ts` | Meeus 급수로 태양·달 황경, 지평 고도 스캔으로 상승궁, 라히리 아얀암사, 27 나크샤트라·파다, 티티, 비므쇼타리 다샤 |
+| `server/numerology.ts` | 운명수·개인년/월/일수, 한글 이름 획수(초성·중성·종성) 수비학, 숫자 궁합표 |
+| `server/tarot.ts` | 메이저 아르카나 22장. 날짜·이름 시드로 결정적 추첨(같은 날 같은 결과), 정/역방향 해석 |
+| `server/engine.ts` | 4체계 교차 검증 → 의사결정 지수·3색 판정, 업무 시간대 택일 슬롯, 인물 궁합, 월간 캘린더 |
+| `server/ai.ts` | Gemini로 문장만 다듬음. 계산값 밖의 사실을 만들지 않도록 프롬프트 고정, 실패 시 규칙 문장 폴백 |
 
 ### 2. 저장소 추상화 (`lib/repository.ts`)
 화면은 `FortuneRepository` 인터페이스만 봅니다. 지금은 `LocalRepository`(localStorage:
@@ -58,8 +61,24 @@ npm run build && npm start   # 프로덕션 빌드 확인
 | `POST /api/fortune/calendar` | `{ profile, year, month }` | `CalendarMonth` (31일 판정·점수·근거) |
 | `POST /api/fortune/compatibility` | `{ profile, person, date? }` | `Compatibility` (점수·등급·접근/마찰·타이밍·근거) |
 
-API가 없거나 느리면 브라우저가 같은 `engine.ts`로 즉시 계산합니다(`lib/api-client.ts`).
-캘린더·인물 상세는 AI를 호출하지 않고 규칙 계산만 씁니다(비용·지연 방지).
+화면은 이 API만 봅니다(`lib/api-client.ts`). 브라우저에서 계산하는 경로는 없앴습니다 —
+네트워크가 끊기면 계산을 대신하지 않고 "다시 확인해 달라"는 안내만 띄웁니다.
+`/api/fortune/daily` 는 `interpret:false` 를 주면 Gemini 없이 규칙 문장만 돌려줍니다(달력 미리보기·비용 절약).
+
+### 6. 보안 — 계산 로직 서버 잠금
+
+F12로 클라이언트 번들을 열어도 만세력·베딕·수비학·타로 공식과 해석 문구가 나오지 않습니다.
+
+| 구분 | 위치 | 브라우저 노출 |
+| --- | --- | --- |
+| 계산 엔진·해석 카피 | `lib/server/{engine,ganji,jieqi-table,vedic,numerology,tarot,ai,industry-copy}.ts` (`import "server-only"`) | ✗ (서버 번들에만) |
+| 화면·상태·GA4 | `components/*`, `lib/{date,store,repository,mascot,status,gtag,industries,api-client}.ts` | ○ |
+
+- `lib/industries.ts` 에는 화면에 그대로 보이는 이름표(모드·운 이름·설명)만 남기고,
+  판정/택일/미팅 문구는 `lib/server/industry-copy.ts` 로 옮겼습니다.
+- 빌드 뒤 검사: `npm run verify:bundle` — `.next/static/chunks` 를 훑어 계산식·문구 원문이 있으면 실패합니다.
+  동시에 서버 번들에 엔진이 들어 있는지도 확인합니다(검사가 헛돌지 않게).
+- API 결과 회귀: `npm run snapshot:api -- <url> <out.json>` 로 이관 전후 응답을 비교합니다.
 
 ## 계산 검증
 

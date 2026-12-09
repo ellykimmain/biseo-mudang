@@ -28,6 +28,7 @@ export function PeopleTab({
   const [filter, setFilter] = useState<"전체" | Relation>("전체");
   const [compat, setCompat] = useState<Compatibility | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const person = people.find((p) => p.id === selectedId) ?? null;
@@ -41,6 +42,7 @@ export function PeopleTab({
     let alive = true;
     setLoading(true);
     setCompat(null);
+    setError(null);
     trackEvent("compatibility_check", {
       relation: person.relation,
       has_birth_date: Boolean(person.birthDate),
@@ -49,7 +51,9 @@ export function PeopleTab({
       .then((data) => {
         if (alive) setCompat(data);
       })
-      .catch(() => {})
+      .catch((e: Error) => {
+        if (alive) setError(e.message);
+      })
       .finally(() => {
         if (alive) setLoading(false);
       });
@@ -110,7 +114,7 @@ export function PeopleTab({
           <div className="mt-4">
             <Label>미팅 타이밍</Label>
             <p className="mt-1.5 text-[14px] leading-[1.6] text-[#3D4147]">
-              {loading ? "계산 중…" : compat?.timing ?? "생년월일을 넣으면 더 정확해집니다."}
+              {loading ? "계산 중…" : error ?? compat?.timing ?? "생년월일을 넣으면 더 정확해집니다."}
             </p>
             <div className="mt-3 flex items-center justify-between rounded-[16px] bg-canvas px-4 py-3">
               <span className="text-[12.5px] font-semibold text-faint">다음 미팅</span>

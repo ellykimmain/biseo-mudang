@@ -6,7 +6,9 @@
  * 1파다 정도 흔들릴 수 있다.
  */
 
-import { parseDateKey } from "./date";
+import "server-only";
+
+import { parseDateKey } from "../date";
 
 export const SIGN_KR = [
   "양자리", "황소자리", "쌍둥이자리", "게자리", "사자자리", "처녀자리",
