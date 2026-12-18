@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/gtag";
 import { useCountUp } from "@/lib/motion";
 import { Mascot } from "@/components/Mascot";
 import { Icon, Pill } from "@/components/ui";
+import { RestoreSheet } from "@/components/RestoreSheet";
 
 /** 첫 화면 — 입력 0개로 오늘의 '날짜 기운'을 먼저 보여 주고, 생년월일 한 칸으로 결과로 넘어간다.
  *
@@ -18,15 +19,18 @@ export function Onboarding({
   preview,
   onDone,
   onSample,
+  onRestored,
 }: {
   preview: DatePreview;
   onDone: (profile: Profile) => void | Promise<void>;
   onSample: () => void;
+  onRestored: () => Promise<void> | void;
 }) {
   const [value, setValue] = useState("");
   const [timeOpen, setTimeOpen] = useState(false);
   const [birthTime, setBirthTime] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const startedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -219,10 +223,21 @@ export function Onboarding({
           먼저 샘플로 체험해 보기
           <Icon name="chevron" size={11} strokeWidth={2.4} />
         </button>
-        <p className="mt-1.5 text-center text-[11px] leading-relaxed text-faint">
+        <button
+          onClick={() => {
+            trackEvent("restore_open", { entry: "first_run" });
+            setRestoreOpen(true);
+          }}
+          className="mt-0.5 w-full py-1 text-center text-[12px] font-medium text-[#9CA0A6] underline-offset-2 hover:underline"
+        >
+          이미 백업해 두셨나요? 복구 코드로 이어받기
+        </button>
+        <p className="mt-1 text-center text-[11px] leading-relaxed text-faint">
           무료 · 판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.
         </p>
       </div>
+
+      <RestoreSheet open={restoreOpen} onClose={() => setRestoreOpen(false)} onApplied={onRestored} />
     </div>
   );
 }

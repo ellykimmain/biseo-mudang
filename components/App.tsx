@@ -111,6 +111,10 @@ function Shell({ preview }: { preview: DatePreview }) {
           await saveProfile(next);
         }}
         onSample={() => setSample(SAMPLE_PROFILE)}
+        onRestored={async () => {
+          setSample(null);
+          await refresh();
+        }}
       />
     );
   }
