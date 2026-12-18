@@ -10,11 +10,17 @@ import type { CalendarMonth, Compatibility, DailyFortune, PersonRecord, Profile 
 
 const TIMEOUT_MS = 15000;
 
-class ApiError extends Error {
+/** 실패 원인 — 화면이 "늦음 / 끊김 / 요청 오류"를 구분해 안내한다. */
+export type ApiErrorKind = "timeout" | "network" | "http";
+
+export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  kind: ApiErrorKind;
+  constructor(message: string, status: number, kind: ApiErrorKind = "http") {
     super(message);
+    this.name = "ApiError";
     this.status = status;
+    this.kind = kind;
   }
 }
 
@@ -43,9 +49,9 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
-      throw new ApiError("응답이 조금 늦습니다. 잠시 뒤 다시 확인해 주시겠습니까?", 408);
+      throw new ApiError("응답이 늦어지고 있어요", 408, "timeout");
     }
-    throw new ApiError("연결이 잠시 끊긴 듯합니다. 다시 한 번 확인해 주시겠습니까?", 0);
+    throw new ApiError("연결이 잠시 끊겼어요", 0, "network");
   } finally {
     clearTimeout(timer);
   }

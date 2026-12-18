@@ -1,10 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IndustryKey, Profile } from "@/lib/types";
 import { INDUSTRIES, INDUSTRY_ORDER, industryOf } from "@/lib/industries";
+import { checkBirthDigits, formatBirthDigits } from "@/lib/birth";
 import { longDateLabel } from "@/lib/date";
+import {
+  applyBackup,
+  collectBackup,
+  copyText,
+  decodeRecoveryCode,
+  encodeRecoveryCode,
+  readBackupFile,
+  saveBackupFile,
+  summarize,
+  summaryLine,
+  type BackupFile,
+  type BackupSummary,
+  type ImportMode,
+} from "@/lib/backup";
+import { toast } from "@/lib/toast";
 import { Card, Icon, Label, Modal, Pill, Sheet, Toggle } from "@/components/ui";
+import { InstallCard } from "@/components/InstallCard";
 import { trackEvent } from "@/lib/gtag";
 
 export function SettingsTab({
@@ -12,33 +29,123 @@ export function SettingsTab({
   peopleCount,
   onChangeProfile,
   onReset,
+  onImported,
+  initialSection = null,
 }: {
   profile: Profile;
   peopleCount: number;
   onChangeProfile: (profile: Profile) => Promise<void>;
   onReset: () => Promise<void>;
+  onImported?: () => Promise<void> | void;
+  initialSection?: "backup" | null;
 }) {
   const industry = industryOf(profile.industry);
   const [editOpen, setEditOpen] = useState(false);
   const [industryOpen, setIndustryOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [name, setName] = useState(profile.name);
   const [birthDate, setBirthDate] = useState(profile.birthDate);
   const [unknownTime, setUnknownTime] = useState(profile.birthTime === null);
   const [birthTime, setBirthTime] = useState(profile.birthTime ?? "");
 
+  const [exportSummary, setExportSummary] = useState<BackupSummary | null>(null);
+  const [codeText, setCodeText] = useState("");
+  const [importText, setImportText] = useState("");
+  const [pending, setPending] = useState<BackupFile | null>(null);
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialSection === "backup") setBackupOpen(true);
+  }, [initialSection]);
+
+  // 시트를 열 때 현재 기기에 무엇이 담겨 있는지 먼저 보여 준다.
+  useEffect(() => {
+    if (!backupOpen) return;
+    void collectBackup(true).then((backup) => setExportSummary(summarize(backup)));
+  }, [backupOpen, peopleCount]);
+
+  const birthCheck = checkBirthDigits(birthDate);
+
   const save = async () => {
+    if (!birthCheck.ok || !birthCheck.date) return;
     trackEvent("birth_submit", {
       entry: "settings_edit",
       has_birth_time: !unknownTime && Boolean(birthTime),
     });
     await onChangeProfile({
       ...profile,
-      name: name.trim() || profile.name,
-      birthDate,
+      name: name.trim(),
+      birthDate: birthCheck.date,
       birthTime: unknownTime || !birthTime ? null : birthTime,
     });
     setEditOpen(false);
+  };
+
+  const exportFile = async () => {
+    setBusy(true);
+    try {
+      const backup = await collectBackup(true);
+      const how = await saveBackupFile(backup);
+      trackEvent("backup_export", { kind: "json", people: backup.people.length, how });
+      toast(how === "shared" ? "백업 파일을 공유 시트로 보냈어요" : "백업 파일을 내려받았어요");
+    } catch {
+      toast("백업 파일을 만들지 못했어요", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportCode = async () => {
+    setBusy(true);
+    try {
+      const code = await encodeRecoveryCode(await collectBackup(false));
+      setCodeText(code);
+      const ok = await copyText(code);
+      trackEvent("backup_export", { kind: "code", length: code.length });
+      toast(ok ? "복구 코드를 복사했어요" : "코드를 만들었어요 · 길게 눌러 복사해 주세요", ok ? "info" : "error");
+    } catch {
+      toast("복구 코드를 만들지 못했어요", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const prepareImport = async (candidate: BackupFile) => {
+    setPending(candidate);
+    setReplaceOpen(false);
+  };
+
+  const importCode = async () => {
+    if (!importText.trim()) return;
+    setBusy(true);
+    try {
+      await prepareImport(await decodeRecoveryCode(importText));
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "복구 코드를 읽지 못했어요", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runImport = async (mode: ImportMode) => {
+    if (!pending) return;
+    setBusy(true);
+    try {
+      const result = await applyBackup(pending, mode);
+      trackEvent("backup_import", { mode, people: result.people });
+      await onImported?.();
+      toast(mode === "replace" ? "백업으로 이 기기를 되돌렸어요" : `백업을 합쳤어요 · 인물 ${result.people}명`);
+      setPending(null);
+      setImportText("");
+      setBackupOpen(false);
+    } catch {
+      toast("가져오지 못했어요. 저장 공간을 확인해 주세요", "error");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -51,7 +158,9 @@ export function SettingsTab({
       <Group title="내 명식">
         <button onClick={() => setEditOpen(true)} className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left">
           <span className="min-w-0">
-            <span className="block text-[15.5px] font-bold tracking-[-0.02em] text-ink">{profile.name}</span>
+            <span className="block text-[15.5px] font-bold tracking-[-0.02em] text-ink">
+              {profile.name || "이름 없이 쓰는 중"}
+            </span>
             <span className="mt-0.5 block truncate text-[12.5px] text-muted">
               {profile.birthDate.slice(0, 4)}년 {longDateLabel(profile.birthDate)} ·{" "}
               {profile.birthTime ?? "출생시간 모름(삼주)"}
@@ -75,6 +184,27 @@ export function SettingsTab({
             <Icon name="chevron" size={12} strokeWidth={2.2} />
           </span>
         </button>
+      </Group>
+
+      <Group title="저장 · 백업">
+        <button
+          onClick={() => setBackupOpen(true)}
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+        >
+          <span className="min-w-0">
+            <span className="block text-[15px] font-semibold text-ink">내 데이터 백업 · 복원</span>
+            <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">
+              로그인 없이 이 기기에만 저장합니다 · 기기를 바꾸기 전에 백업해 두세요
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-0.5 text-[12.5px] font-semibold text-green">
+            열기
+            <Icon name="chevron" size={12} strokeWidth={2.2} />
+          </span>
+        </button>
+        <div className="border-t border-line">
+          <InstallCard variant="row" />
+        </div>
       </Group>
 
       <Group title="계산 엔진">
@@ -167,17 +297,18 @@ export function SettingsTab({
       <p className="mt-5 px-2 text-center text-[11.5px] leading-[1.7] text-faint">
         판단은 참고 자료일 뿐, 최종 결정과 책임은 본인 몫입니다.
       </p>
-      <p className="mt-2 text-center text-[11.5px] font-medium text-[#C0C3C8]">비서무당 0.3.0 · v3 UI</p>
+      <p className="mt-2 text-center text-[11.5px] font-medium text-[#C0C3C8]">비서무당 0.4.0 · v3 UI</p>
 
       {/* 명식 수정 */}
       <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="내 명식" subtitle="생년월일을 바꾸면 오늘·캘린더 판단이 다시 계산됩니다.">
         <div className="space-y-2.5 pb-1">
           <label className="block rounded-[18px] bg-canvas px-4 py-3">
-            <span className="block text-[12px] font-semibold text-faint">이름</span>
+            <span className="block text-[12px] font-semibold text-faint">이름 (선택)</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-0.5 w-full bg-transparent text-[15.5px] font-medium text-ink outline-none"
+              placeholder="비서가 부를 이름"
+              className="mt-0.5 w-full bg-transparent text-[15.5px] font-medium text-ink outline-none placeholder:text-[#C0C3C8]"
             />
           </label>
           <label className="block rounded-[18px] bg-canvas px-4 py-3">
@@ -187,16 +318,14 @@ export function SettingsTab({
               inputMode="numeric"
               pattern="[0-9]*"
               value={birthDate}
-              placeholder="예: 20010101"
+              placeholder="19900315"
               maxLength={10}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-                if (digits.length <= 4) setBirthDate(digits);
-                else if (digits.length <= 6) setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4)}`);
-                else setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
-              }}
+              onChange={(e) => setBirthDate(formatBirthDigits(e.target.value))}
               className="num mt-0.5 w-full bg-transparent text-[16px] tracking-[0.02em] text-ink outline-none placeholder:text-[#C0C3C8]"
             />
+            <span className={`mt-1 block min-h-[16px] text-[11.5px] ${birthCheck.ok ? "text-green" : "text-red"}`}>
+              {birthCheck.ok ? birthCheck.label : birthCheck.full ? birthCheck.error : ""}
+            </span>
           </label>
           <div className="rounded-[18px] bg-canvas px-4 py-3.5">
             <div className="flex items-start justify-between gap-3">
@@ -218,7 +347,13 @@ export function SettingsTab({
               </label>
             ) : null}
           </div>
-          <button onClick={save} className="w-full rounded-2xl bg-green py-4 text-[14.5px] font-bold text-white">
+          <button
+            onClick={() => void save()}
+            disabled={!birthCheck.ok}
+            className={`w-full rounded-2xl py-4 text-[14.5px] font-bold ${
+              birthCheck.ok ? "bg-green text-white" : "bg-[#EDEFF2] text-[#A9ADB3]"
+            }`}
+          >
             저장하고 다시 계산
           </button>
         </div>
@@ -257,6 +392,123 @@ export function SettingsTab({
         </div>
       </Sheet>
 
+      {/* 백업 · 복원 */}
+      <Sheet
+        open={backupOpen}
+        onClose={() => {
+          setBackupOpen(false);
+          setPending(null);
+        }}
+        title="내 데이터 백업 · 복원"
+        subtitle="이 비서는 로그인 없이 이 기기에만 저장합니다. 기기를 바꾸기 전에 백업해 두세요."
+      >
+        <div className="space-y-4 pb-2">
+          <div className="rounded-[18px] bg-canvas px-4 py-3.5">
+            <p className="text-[12px] font-semibold text-faint">이 기기에 담긴 것</p>
+            <p className="mt-1 text-[14.5px] font-bold text-ink">
+              {exportSummary ? summaryLine(exportSummary) : "읽는 중…"}
+            </p>
+          </div>
+
+          <div>
+            <Label className="mb-2 px-1">내보내기</Label>
+            <div className="space-y-2">
+              <button
+                onClick={() => void exportFile()}
+                disabled={busy}
+                className="press w-full rounded-2xl bg-green py-4 text-[14.5px] font-bold text-white disabled:opacity-60"
+              >
+                백업 파일 내려받기 (JSON)
+              </button>
+              <button
+                onClick={() => void exportCode()}
+                disabled={busy}
+                className="press w-full rounded-2xl bg-canvas py-4 text-[14px] font-semibold text-[#3D4147]"
+              >
+                복구 코드 복사 (명함 사진 제외)
+              </button>
+            </div>
+            {codeText ? (
+              <textarea
+                readOnly
+                value={codeText}
+                onFocus={(e) => e.currentTarget.select()}
+                className="mt-2 h-[72px] w-full resize-none rounded-[14px] bg-canvas px-3 py-2 text-[10.5px] leading-[1.5] text-[#6B6F76] outline-none"
+              />
+            ) : null}
+          </div>
+
+          <div className="border-t border-line pt-4">
+            <Label className="mb-2 px-1">가져오기</Label>
+            <textarea
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder="복구 코드를 붙여 넣으세요 (BM1:…)"
+              className="h-[80px] w-full resize-none rounded-[14px] bg-canvas px-3 py-2.5 text-[12px] leading-[1.5] text-ink outline-none placeholder:text-[#C0C3C8]"
+            />
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={() => void importCode()}
+                disabled={busy || !importText.trim()}
+                className="flex-1 rounded-2xl bg-[#2F4A3E] py-3.5 text-[13.5px] font-bold text-white disabled:opacity-40"
+              >
+                코드로 가져오기
+              </button>
+              <button
+                onClick={() => fileRef.current?.click()}
+                className="flex-1 rounded-2xl bg-canvas py-3.5 text-[13.5px] font-semibold text-[#3D4147]"
+              >
+                파일 고르기
+              </button>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                try {
+                  await prepareImport(await readBackupFile(file));
+                } catch (error) {
+                  toast(error instanceof Error ? error.message : "파일을 읽지 못했어요", "error");
+                }
+              }}
+            />
+          </div>
+
+          {pending ? (
+            <div className="rounded-[18px] bg-green-soft/70 px-4 py-3.5">
+              <p className="text-[12.5px] font-bold text-green">가져올 백업</p>
+              <p className="mt-1 text-[13.5px] font-semibold text-[#2F4A3E]">{summaryLine(summarize(pending))}</p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => void runImport("merge")}
+                  disabled={busy}
+                  className="flex-1 rounded-2xl bg-green py-3.5 text-[13.5px] font-bold text-white"
+                >
+                  합치기
+                </button>
+                <button
+                  onClick={() => setReplaceOpen(true)}
+                  disabled={busy}
+                  className="flex-1 rounded-2xl bg-white py-3.5 text-[13.5px] font-bold text-[#8A5E00]"
+                >
+                  덮어쓰기
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <p className="text-[11.5px] leading-[1.6] text-faint">
+            백업 파일에는 이 기기의 명식·인물·택일 기록이 담깁니다. 카카오톡 '나에게 보내기'로 보내 두면 기기를
+            바꿀 때 바로 복원할 수 있습니다.
+          </p>
+        </div>
+      </Sheet>
+
       <Modal open={resetOpen} onClose={() => setResetOpen(false)} title="데이터 지우기">
         <p className="text-[14px] leading-relaxed text-muted">
           이 기기에 저장된 명식·인물·택일 기록이 모두 지워집니다. 되돌릴 수 없습니다.
@@ -273,6 +525,26 @@ export function SettingsTab({
             className="flex-1 rounded-2xl bg-red py-3.5 text-[14px] font-bold text-white"
           >
             지우기
+          </button>
+        </div>
+      </Modal>
+
+      <Modal open={replaceOpen} onClose={() => setReplaceOpen(false)} title="덮어쓸까요?">
+        <p className="text-[14px] leading-relaxed text-muted">
+          지금 이 기기에 있는 명식·인물 기록을 지우고, 가져올 백업으로 바꿉니다. 되돌릴 수 없습니다.
+        </p>
+        <div className="mt-5 flex gap-2">
+          <button onClick={() => setReplaceOpen(false)} className="flex-1 rounded-2xl bg-canvas py-3.5 text-[14px] font-semibold text-[#5A5E64]">
+            취소
+          </button>
+          <button
+            onClick={async () => {
+              setReplaceOpen(false);
+              await runImport("replace");
+            }}
+            className="flex-1 rounded-2xl bg-red py-3.5 text-[14px] font-bold text-white"
+          >
+            덮어쓰기
           </button>
         </div>
       </Modal>

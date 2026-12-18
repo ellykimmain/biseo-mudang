@@ -1,13 +1,18 @@
 {
+  "id": "/",
   "name": "비서무당 · 판단 비서",
   "short_name": "비서무당",
   "description": "오늘의 판단, 이번 주 택일, 미팅 전 5분 브리핑을 한 화면에 정리하는 비즈니스 비서.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#F6F7F9",
   "theme_color": "#F6F7F9",
   "lang": "ko",
+  "dir": "ltr",
+  "categories": ["productivity", "business", "lifestyle"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -26,6 +31,45 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "첫 화면 — 날짜 기준 오늘의 판단"
+    },
+    {
+      "src": "/screenshots/result.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "내 명식으로 본 오늘의 판단"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘의 판단",
+      "short_name": "오늘",
+      "description": "오늘의 판단과 베스트 액션 시간",
+      "url": "/?source=pwa&tab=today",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "3색 달력 · 택일",
+      "short_name": "택일",
+      "description": "좋은 날·쉬어갈 날을 한 달로",
+      "url": "/?source=pwa&tab=calendar",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "거래처 궁합",
+      "short_name": "궁합",
+      "description": "명함첩 인물과의 오늘 궁합",
+      "url": "/?source=pwa&tab=people",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

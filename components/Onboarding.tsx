@@ -1,171 +1,216 @@
 "use client";
 
-import { useState } from "react";
-import type { IndustryKey, Profile } from "@/lib/types";
-import { IndustryOptions } from "@/components/IndustryOptions";
-import { Toggle } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import type { DatePreview, Profile } from "@/lib/types";
+import { DEFAULT_INDUSTRY, checkBirthDigits, formatBirthDigits } from "@/lib/birth";
+import { STATUS_WORD } from "@/lib/status";
 import { trackEvent } from "@/lib/gtag";
+import { useCountUp } from "@/lib/motion";
 import { Mascot } from "@/components/Mascot";
+import { Icon, Pill } from "@/components/ui";
 
-export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
-  const [step, setStep] = useState<0 | 1>(0);
-  const [industry, setIndustry] = useState<IndustryKey | null>(null);
-  const [name, setName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [unknownTime, setUnknownTime] = useState(true);
+/** 첫 화면 — 입력 0개로 오늘의 '날짜 기운'을 먼저 보여 주고, 생년월일 한 칸으로 결과로 넘어간다.
+ *
+ * SSR에서 이 화면이 그대로 첫 페인트가 된다(신규 방문자에게 "명식을 읽는 중…"을 보이지 않는다).
+ * 직군·이름은 결과 화면으로 옮겼다. 여기서는 생년월일 8자리만 받는다.
+ */
+export function Onboarding({
+  preview,
+  onDone,
+  onSample,
+}: {
+  preview: DatePreview;
+  onDone: (profile: Profile) => void | Promise<void>;
+  onSample: () => void;
+}) {
+  const [value, setValue] = useState("");
+  const [timeOpen, setTimeOpen] = useState(false);
   const [birthTime, setBirthTime] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const startedRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const canFinish = name.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(birthDate) && industry !== null;
+  const check = checkBirthDigits(value);
+  const score = useCountUp(preview.score, 400);
 
-  const submit = () => {
-    if (!canFinish || !industry) return;
+  useEffect(() => {
+    trackEvent("onboarding_view", { step: "preview", status: preview.status });
+  }, [preview.status]);
+
+  const submit = async () => {
+    if (!check.ok || !check.date || submitting) return;
+    setSubmitting(true);
+    trackEvent("birth_complete", { entry: "first_run", has_birth_time: timeOpen && Boolean(birthTime) });
     trackEvent("birth_submit", {
-      entry: "onboarding",
-      industry,
-      has_birth_time: !unknownTime && Boolean(birthTime),
+      entry: "first_run",
+      industry: DEFAULT_INDUSTRY,
+      has_birth_time: timeOpen && Boolean(birthTime),
     });
-    onDone({
-      name: name.trim(),
-      birthDate,
-      birthTime: unknownTime || !birthTime ? null : birthTime,
-      industry,
+    await onDone({
+      name: "",
+      birthDate: check.date,
+      birthTime: timeOpen && birthTime ? birthTime : null,
+      industry: DEFAULT_INDUSTRY,
       birthCity: "서울",
       createdAt: new Date().toISOString(),
     });
   };
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-canvas">
-      <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col px-6 pb-5 pt-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Mascot size={34} variant="compact" priority />
-            <span className="text-[17px] font-bold tracking-[-0.04em] text-ink">비서무당</span>
+    <div className="firstrun relative mx-auto flex min-h-screen w-full max-w-[440px] flex-col bg-canvas">
+      <header className="flex items-center justify-between gap-2 px-5 pb-1 pt-4">
+        <div className="flex items-center gap-2">
+          <Mascot size={30} variant="compact" priority />
+          <h1 className="text-[20px] font-bold tracking-[-0.045em] text-ink">비서무당</h1>
+        </div>
+        <span className="flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1.5 text-[10.5px] font-semibold leading-none text-[#7B7F85] ring-1 ring-inset ring-black/[0.04]">
+          <span className="h-1.5 w-1.5 rounded-full bg-green" />
+          로그인 없음 · 기기에만 저장
+        </span>
+      </header>
+
+      <main className="flex-1 px-5 pt-3">
+        {/* 오늘 날짜 · 일진 */}
+        <p className="rise text-[13.5px] font-medium text-muted">
+          {preview.dateLabel}
+          {preview.dayLabel ? <span className="text-[#C9CCD1]"> · </span> : null}
+          {preview.dayLabel}
+        </p>
+
+        <section className="mt-1 flex items-start justify-between">
+          <div className="min-w-0 flex-1 pt-1">
+            <div className="rise flex items-end" style={{ animationDelay: "40ms" }}>
+              <span className="num text-[56px] font-bold leading-[0.84] tracking-[-0.055em] text-ink">{score}</span>
+              <span className="mb-[6px] ml-1 text-[18px] font-bold tracking-[-0.02em] text-ink">점</span>
+              <span className="mb-[9px] ml-2 text-[11.5px] font-medium text-faint">날짜 기운</span>
+            </div>
+            <div className="rise mt-3" style={{ animationDelay: "90ms" }}>
+              <Pill
+                tone={preview.status === "good" ? "green" : preview.status === "avoid" ? "red" : "neutral"}
+                className="px-3 py-1.5 text-[12px]"
+              >
+                오늘 흐름 {STATUS_WORD[preview.status]}
+              </Pill>
+            </div>
           </div>
-          <span className="num text-[12px] font-semibold tracking-[0.08em] text-faint">{step + 1} / 2</span>
+          <Mascot size={132} className="-mr-2 -mt-3" priority />
+        </section>
+
+        <h2 className="rise mt-5 text-[25px] font-bold leading-[1.3] tracking-[-0.045em] text-ink" style={{ animationDelay: "140ms" }}>
+          {preview.headline}
+        </h2>
+        <p className="rise mt-2.5 text-[14px] leading-[1.55] text-muted" style={{ animationDelay: "190ms" }}>
+          {preview.line}
+        </p>
+
+        {/* 시간대 미리보기 */}
+        <div className="rise mt-5 rounded-[22px] bg-card px-5 py-4 shadow-card" style={{ animationDelay: "240ms" }}>
+          <div className="flex items-center gap-2.5">
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-green" />
+            <span className="num shrink-0 text-[14.5px] font-bold tracking-[-0.01em] text-ink">{preview.bestTime}</span>
+            <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#2F4A3E]">{preview.bestLabel}</span>
+          </div>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-amber" />
+            <span className="num shrink-0 text-[14.5px] font-semibold tracking-[-0.01em] text-[#5A5E64]">{preview.avoidTime}</span>
+            <span className="min-w-0 truncate text-[13px] text-muted">{preview.avoidLabel}은 이때 비워 두기</span>
+          </div>
+          <p className="mt-3 border-t border-line pt-2.5 text-[11.5px] leading-relaxed text-faint">
+            날짜 기준 · 내 생일을 넣으면 달라져요
+          </p>
         </div>
 
-        <div className="flex flex-1 flex-col justify-center pb-4 pt-2">
-          {step === 0 ? (
-            <>
-              <div className="mb-2 flex justify-start">
-                <Mascot size={96} priority />
-              </div>
-              <p className="text-[12.5px] font-bold tracking-[0.1em] text-green">업종 · 역할</p>
-              <h1 className="mt-2 text-[28px] font-bold leading-[1.32] tracking-[-0.05em] text-ink">
-                어떤 자리에서
-                <br />
-                판단하십니까?
-              </h1>
-              <p className="mt-3 text-[14px] leading-[1.65] text-muted">
-                고른 기준에 맞춰 판정 문구와 택일 시간대를 조정합니다.
-                <br />
-                설정에서 언제든 바꿀 수 있습니다.
-              </p>
-              <div className="mt-5">
-                <IndustryOptions current={industry} onPick={setIndustry} />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="mb-2 flex justify-start">
-                <Mascot size={84} priority />
-              </div>
-              <p className="text-[12.5px] font-bold tracking-[0.1em] text-green">명식 입력</p>
-              <h1 className="mt-2 text-[28px] font-bold leading-[1.32] tracking-[-0.05em] text-ink">
-                판단의 기준이 될
-                <br />
-                생년월일을 알려 주시겠습니까?
-              </h1>
-              <p className="mt-3 text-[14px] leading-[1.65] text-muted">
-                사주·베딕·수비학 계산에만 씁니다. 출생시간을 모르면 삼주로 계산합니다.
-              </p>
+        <p className="rise mt-3 px-1 text-[11px] leading-[1.6] text-[#B5B8BD]" style={{ animationDelay: "265ms" }}>
+          {preview.evidence}
+        </p>
 
-              <div className="mt-5 space-y-2.5">
-                <label className="block rounded-[20px] bg-card px-4 py-3.5 shadow-card">
-                  <span className="block text-[12px] font-semibold text-faint">이름</span>
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="김융융"
-                    className="mt-0.5 w-full bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-[#C0C3C8]"
-                  />
-                </label>
-
-                <label className="block rounded-[20px] bg-card px-4 py-3.5 shadow-card">
-                  <span className="block text-[12px] font-semibold text-faint">생년월일 (8자리 직접 입력)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    value={birthDate}
-                    placeholder="예: 20010101"
-                    maxLength={10}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-                      if (digits.length <= 4) setBirthDate(digits);
-                      else if (digits.length <= 6) setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4)}`);
-                      else setBirthDate(`${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`);
-                    }}
-                    className="num mt-0.5 w-full bg-transparent text-[17px] tracking-[0.02em] text-ink outline-none placeholder:text-[#C0C3C8]"
-                  />
-                </label>
-
-                <div className="rounded-[20px] bg-card px-4 py-4 shadow-card">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[14px] font-semibold text-ink">출생시간 모름</p>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                        시주 없이 년·월·일 세 기둥으로 계산
-                      </p>
-                    </div>
-                    <Toggle on={unknownTime} onChange={setUnknownTime} label="출생시간 모름" />
-                  </div>
-                  {!unknownTime ? (
-                    <label className="mt-3 block border-t border-line pt-3">
-                      <span className="text-[11.5px] font-medium text-faint">태어난 시간</span>
-                      <input
-                        type="time"
-                        value={birthTime}
-                        onChange={(e) => setBirthTime(e.target.value)}
-                        className="mt-1 w-full bg-transparent text-[16px] text-ink outline-none"
-                      />
-                    </label>
-                  ) : null}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="sticky bottom-0 -mx-6 mt-auto flex gap-2 bg-canvas/95 px-6 pb-2 pt-3 backdrop-blur">
-          {step === 1 ? (
-            <button
-              onClick={() => setStep(0)}
-              className="flex-1 rounded-2xl bg-card py-4 text-[15px] font-semibold text-[#5A5E64] shadow-card"
+        {/* 생년월일 한 칸 */}
+        <div className="rise mt-4" style={{ animationDelay: "290ms" }}>
+          <label className="block rounded-[22px] bg-card px-5 pb-4 pt-3.5 shadow-card">
+            <span className="block text-[12px] font-semibold text-faint">생년월일 8자리</span>
+            <input
+              ref={inputRef}
+              value={value}
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="bday"
+              enterKeyHint="go"
+              aria-label="생년월일 8자리"
+              placeholder="19900315"
+              maxLength={10}
+              onChange={(e) => {
+                if (!startedRef.current && e.target.value.replace(/\D/g, "").length > 0) {
+                  startedRef.current = true;
+                  trackEvent("birth_start", { entry: "first_run" });
+                }
+                setValue(formatBirthDigits(e.target.value));
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void submit();
+              }}
+              className="num mt-1 w-full bg-transparent text-[21px] font-semibold tracking-[0.03em] text-ink outline-none placeholder:text-[#D3D6DA]"
+            />
+            <p
+              className={`mt-1 min-h-[17px] text-[12px] leading-snug ${
+                check.ok ? "text-green" : check.full ? "text-red" : "text-faint"
+              }`}
+              aria-live="polite"
             >
-              이전
-            </button>
-          ) : null}
+              {check.ok ? check.label : check.full ? check.error : "예: 19900315 — 여덟 자리만 넣으면 됩니다"}
+            </p>
+          </label>
+
           <button
             onClick={() => {
-              if (step === 0) {
-                if (industry) setStep(1);
-                return;
-              }
-              submit();
+              setTimeOpen((prev) => !prev);
+              if (!timeOpen) window.setTimeout(() => inputRef.current?.blur(), 0);
             }}
-            disabled={step === 0 ? !industry : !canFinish}
-            className={`flex-[1.6] rounded-2xl py-4 text-[15px] font-bold transition-colors ${
-              (step === 0 ? industry : canFinish)
-                ? "bg-green text-white shadow-[0_14px_30px_-16px_rgba(0,112,74,0.7)]"
-                : "bg-[#EDEFF2] text-[#A9ADB3]"
-            }`}
+            className="mt-2.5 ml-1 flex items-center gap-1 text-[12px] font-medium text-[#8A8E94]"
           >
-            {step === 0 ? "다음" : "계산 시작"}
+            출생시간까지 넣기 (선택)
+            <Icon name="chevron" size={11} strokeWidth={2.2} className={timeOpen ? "-rotate-90" : "rotate-90"} />
           </button>
+          {timeOpen ? (
+            <label className="mt-2 block rounded-[18px] bg-card px-5 py-3 shadow-card">
+              <span className="text-[11.5px] font-medium text-faint">태어난 시간 · 모르면 비워 두세요 (삼주로 계산)</span>
+              <input
+                type="time"
+                value={birthTime}
+                onChange={(e) => setBirthTime(e.target.value)}
+                className="mt-1 w-full bg-transparent text-[16px] text-ink outline-none"
+              />
+            </label>
+          ) : null}
         </div>
-        <p className="mt-3 text-center text-[11.5px] text-faint">판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.</p>
+      </main>
+
+      <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-canvas via-canvas to-canvas/0 px-5 pb-3 pt-4">
+        <button
+          onClick={() => void submit()}
+          disabled={!check.ok || submitting}
+          className={`press flex w-full items-center justify-center gap-1.5 rounded-full py-[17px] text-[16px] font-bold transition-colors ${
+            check.ok
+              ? "bg-green text-white shadow-[0_16px_34px_-18px_rgba(0,112,74,0.85)] backdrop-blur"
+              : "bg-[#E7E9EC] text-[#A9ADB3]"
+          }`}
+        >
+          {submitting ? "계산 중…" : "내 판단 보기"}
+          {check.ok && !submitting ? <Icon name="arrow" size={15} strokeWidth={2.4} /> : null}
+        </button>
+        <button
+          onClick={() => {
+            trackEvent("sample_click", { entry: "first_run" });
+            onSample();
+          }}
+          className="mt-2.5 flex w-full items-center justify-center gap-1 py-1.5 text-[13px] font-semibold text-[#5F6F66]"
+        >
+          먼저 샘플로 체험해 보기
+          <Icon name="chevron" size={11} strokeWidth={2.4} />
+        </button>
+        <p className="mt-1.5 text-center text-[11px] leading-relaxed text-faint">
+          무료 · 판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.
+        </p>
       </div>
     </div>
   );

@@ -55,6 +55,32 @@ export interface DailyFortune {
   transitText: string;
 }
 
+/** 첫 화면용 — 생일 없이 '날짜'만으로 계산한 오늘 미리보기.
+ *
+ * 개인 명식(사주·베딕·궁합)은 넣지 않는다. 일진·월건·날짜수·그날의 타로 카드만으로
+ * 오늘의 기운과 미팅·계약에 어울리는 시간대를 낸다. 화면에는 "날짜 기준"임을 밝힌다.
+ */
+export interface DatePreview {
+  date: string; // YYYY-MM-DD
+  dateLabel: string; // 12월 18일 금요일
+  dayLabel: string; // 병인일
+  monthLabel: string; // 경자월
+  weekday: string;
+  isWeekend: boolean;
+  status: Status;
+  score: number;
+  headline: string;
+  line: string;
+  bestTime: string;
+  bestLabel: string;
+  avoidTime: string;
+  avoidLabel: string;
+  /** 계산 근거 한 줄 — 일진·월건·날짜수·카드 */
+  evidence: string;
+  cardLabel: string;
+  dayNumber: number;
+}
+
 export interface CalendarDay {
   date: string;
   day: number;

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { IndustryKey } from "@/lib/types";
+import { useCallback, useEffect, useState } from "react";
+import type { DatePreview, IndustryKey, Profile } from "@/lib/types";
 import { INDUSTRIES } from "@/lib/industries";
 import { AppStoreProvider, useAppStore } from "@/lib/store";
 import { BrandRow, Sheet, TabBar, TabKey } from "@/components/ui";
@@ -10,23 +10,56 @@ import { CalendarTab } from "@/components/CalendarTab";
 import { PeopleTab } from "@/components/PeopleTab";
 import { SettingsTab } from "@/components/SettingsTab";
 import { Onboarding } from "@/components/Onboarding";
-import { Mascot } from "@/components/Mascot";
 import { IndustryOptions } from "@/components/IndustryOptions";
+import { InstallProvider } from "@/components/InstallProvider";
+import { Toaster } from "@/components/Toaster";
 import { trackEvent } from "@/lib/gtag";
+import { StorageFullError } from "@/lib/repository";
+import { toast } from "@/lib/toast";
 
-export default function App() {
+/** 샘플 체험용 데모 명식 — 운영자 정보가 아니라 중립 예시(대표·1985-03-15). */
+const SAMPLE_PROFILE: Profile = {
+  name: "대표",
+  birthDate: "1985-03-15",
+  birthTime: null,
+  industry: "ceo",
+  birthCity: "서울",
+  createdAt: "2025-01-01T00:00:00.000Z",
+};
+
+const TAB_KEYS: TabKey[] = ["today", "calendar", "people", "settings"];
+
+export default function App({ preview }: { preview: DatePreview }) {
   return (
-    <AppStoreProvider>
-      <Shell />
-    </AppStoreProvider>
+    <InstallProvider>
+      <AppStoreProvider>
+        <Shell preview={preview} />
+        <Toaster />
+      </AppStoreProvider>
+    </InstallProvider>
   );
 }
 
-function Shell() {
-  const { ready, profile, people, slots, saveProfile, addPerson, removePerson, toggleSlot, resetAll } = useAppStore();
+function Shell({ preview }: { preview: DatePreview }) {
+  const { profile: saved, people, slots, saveProfile, addPerson, removePerson, toggleSlot, resetAll, refresh } =
+    useAppStore();
   const [tab, setTab] = useState<TabKey>("today");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [peopleNonce, setPeopleNonce] = useState(0);
+  const [backupNonce, setBackupNonce] = useState(0);
+  const [sample, setSample] = useState<Profile | null>(null);
+
+  const profile = saved ?? sample;
+  const isSample = !saved && Boolean(sample);
+
+  useEffect(() => {
+    try {
+      const requested = new URLSearchParams(window.location.search).get("tab");
+      if (requested && (TAB_KEYS as string[]).includes(requested)) setTab(requested as TabKey);
+    } catch {
+      // 주소를 읽지 못하면 기본 탭으로 둔다
+    }
+  }, []);
 
   useEffect(() => {
     const toTop = () => {
@@ -43,24 +76,42 @@ function Shell() {
     };
   }, [tab]);
 
-  if (!ready) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-canvas">
-        <div className="flex flex-col items-center gap-4">
-          <Mascot size={104} priority />
-          <p className="text-[13.5px] font-medium text-faint">명식을 읽는 중…</p>
-        </div>
-      </div>
-    );
-  }
+  /** 명식 저장 — 샘플로 보고 있는 동안은 이 기기에 저장하지 않는다. */
+  const applyProfile = useCallback(
+    async (next: Profile) => {
+      if (isSample) {
+        setSample(next);
+        return;
+      }
+      try {
+        await saveProfile(next);
+      } catch (error) {
+        toast(
+          error instanceof StorageFullError
+            ? "저장 공간이 부족해요. 설정에서 명함 사진을 정리한 뒤 다시 시도해 주세요"
+            : "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요",
+          "error",
+        );
+      }
+    },
+    [isSample, saveProfile],
+  );
+
+  const openBackup = useCallback(() => {
+    setBackupNonce((n) => n + 1);
+    setTab("settings");
+  }, []);
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-canvas">
-        <div className="mx-auto min-h-screen w-full max-w-[440px] bg-canvas">
-          <Onboarding onDone={(next) => void saveProfile(next)} />
-        </div>
-      </div>
+      <Onboarding
+        preview={preview}
+        onDone={async (next) => {
+          setSample(null);
+          await saveProfile(next);
+        }}
+        onSample={() => setSample(SAMPLE_PROFILE)}
+      />
     );
   }
 
@@ -77,9 +128,19 @@ function Shell() {
 
         <main className="flex-1">
           {tab === "today" ? (
-            <TodayTab profile={profile} onOpenPeople={() => setTab("people")} />
+            <TodayTab
+              profile={profile}
+              onOpenPeople={() => setTab("people")}
+              onOpenMode={() => setPickerOpen(true)}
+              onOpenBackup={openBackup}
+              onOpenSettings={() => setTab("settings")}
+              onSaveName={(name) => void applyProfile({ ...profile, name })}
+              sample={isSample ? { onExit: () => setSample(null) } : undefined}
+            />
           ) : null}
-          {tab === "calendar" ? <CalendarTab profile={profile} slots={slots} onToggleSlot={toggleSlot} /> : null}
+          {tab === "calendar" ? (
+            <CalendarTab profile={profile} slots={slots} onToggleSlot={toggleSlot} />
+          ) : null}
           {tab === "people" ? (
             <PeopleTab
               key={`people-${peopleNonce}`}
@@ -91,10 +152,19 @@ function Shell() {
           ) : null}
           {tab === "settings" ? (
             <SettingsTab
+              key={`settings-${backupNonce}`}
               profile={profile}
               peopleCount={people.length}
-              onChangeProfile={saveProfile}
-              onReset={resetAll}
+              onChangeProfile={applyProfile}
+              onReset={async () => {
+                await resetAll();
+                setSample(null);
+              }}
+              onImported={async () => {
+                setSample(null);
+                await refresh();
+              }}
+              initialSection={backupNonce > 0 ? "backup" : null}
             />
           ) : null}
         </main>
@@ -113,15 +183,15 @@ function Shell() {
       <Sheet
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        title="업종 · 역할"
-        subtitle="선택한 기준으로 판단과 택일 문구가 바뀝니다."
+        title="내 자리 언어"
+        subtitle="고른 기준으로 판단과 택일 문구가 바뀝니다."
       >
         <div className="pb-1">
           <IndustryOptions
             current={profile.industry}
             onPick={(key: IndustryKey) => {
               trackEvent("feature_select", { feature: "industry_mode", industry: key });
-              void saveProfile({ ...profile, industry: key });
+              void applyProfile({ ...profile, industry: key });
               setPickerOpen(false);
             }}
           />

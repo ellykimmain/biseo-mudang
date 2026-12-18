@@ -38,6 +38,17 @@ const KEYS = {
 /** 문구 개정 전에 쌓인 캐시 — 새 키로 바꾸면서 한 번 지운다. */
 const STALE_KEYS = ["biseo-mudang.cache.daily.v3", "biseo-mudang.cache.compat.v2"];
 
+/** 궁합 캐시는 이만큼만 남긴다(인물을 지워도 캐시가 계속 쌓이던 문제). */
+const COMPAT_CACHE_LIMIT = 50;
+
+/** 저장 공간이 모자랄 때 — 화면이 "저장 공간이 부족해요"로 안내한다. */
+export class StorageFullError extends Error {
+  constructor(message = "저장 공간이 부족합니다.") {
+    super(message);
+    this.name = "StorageFullError";
+  }
+}
+
 function dropStaleCaches() {
   if (!canUseStorage()) return;
   for (const key of STALE_KEYS) {
@@ -46,6 +57,12 @@ function dropStaleCaches() {
     } catch {
       // 저장소를 못 쓰는 브라우저는 그냥 넘어간다
     }
+  }
+  // 0.1 프로토타입 잔재 — 이제 읽지도 쓰지도 않으니 지운다.
+  try {
+    window.localStorage.removeItem(KEYS.legacyIndustry);
+  } catch {
+    // ignore
   }
 }
 
@@ -66,7 +83,15 @@ function readJson<T>(key: string, fallback: T): T {
 
 function writeJson(key: string, value: unknown) {
   if (!canUseStorage()) return;
-  window.localStorage.setItem(key, JSON.stringify(value));
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    const quota =
+      error instanceof DOMException &&
+      (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED");
+    if (quota) throw new StorageFullError();
+    throw error;
+  }
 }
 
 export class LocalRepository implements FortuneRepository {
@@ -77,12 +102,6 @@ export class LocalRepository implements FortuneRepository {
   async getProfile(): Promise<Profile | null> {
     const saved = readJson<Profile | null>(KEYS.profile, null);
     if (saved && saved.birthDate) return saved;
-
-    // 0.1 프로토타입의 업종 저장값이 있으면 업종만 이어받는다(생년월일은 새로 받는다).
-    if (canUseStorage()) {
-      const legacy = window.localStorage.getItem(KEYS.legacyIndustry);
-      if (legacy) return null;
-    }
     return null;
   }
 
@@ -144,15 +163,29 @@ export class LocalRepository implements FortuneRepository {
   }
 
   async getCachedCompatibility(personId: string, profileKey: string): Promise<Compatibility | null> {
-    const cache = readJson<Record<string, { profileKey: string; item: Compatibility }>>(KEYS.compatibility, {});
+    const cache = readJson<Record<string, { profileKey: string; item: Compatibility; at?: number }>>(
+      KEYS.compatibility,
+      {},
+    );
     const hit = cache[personId];
     if (hit && hit.profileKey === profileKey) return hit.item;
     return null;
   }
 
   async setCachedCompatibility(compatibility: Compatibility, profileKey: string): Promise<void> {
-    const cache = readJson<Record<string, { profileKey: string; item: Compatibility }>>(KEYS.compatibility, {});
-    cache[compatibility.personId] = { profileKey, item: compatibility };
+    const cache = readJson<Record<string, { profileKey: string; item: Compatibility; at?: number }>>(
+      KEYS.compatibility,
+      {},
+    );
+    cache[compatibility.personId] = { profileKey, item: compatibility, at: Date.now() };
+    // 오래된 것부터 버린다 — 인물을 지워도 캐시가 무한정 쌓이지 않게.
+    const entries = Object.entries(cache);
+    if (entries.length > COMPAT_CACHE_LIMIT) {
+      entries
+        .sort((a, b) => (a[1].at ?? 0) - (b[1].at ?? 0))
+        .slice(0, entries.length - COMPAT_CACHE_LIMIT)
+        .forEach(([id]) => delete cache[id]);
+    }
     writeJson(KEYS.compatibility, cache);
   }
 }

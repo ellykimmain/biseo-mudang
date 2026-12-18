@@ -64,7 +64,8 @@ export interface EngineProfile {
 
 export function toEngineProfile(profile: Profile): EngineProfile {
   return {
-    name: profile.name,
+    // 이름은 이제 선택 입력 — 비워 두면 이름 수비학만 빼고 계산한다.
+    name: profile.name?.trim() || "나",
     birthDate: profile.birthDate,
     birthTime: profile.birthTime,
     industry: profile.industry,
@@ -586,7 +587,8 @@ function pillarSummary(ctx: DailyContext): string {
   const p = ctx.startPillars;
   const parts = [`년 ${p.year}`, `월 ${p.month}`, `일 ${p.day}`];
   parts.push(p.hour ? `시 ${p.hour}` : "시 모름(삼주)");
-  return `${ctx.profile.name} · ${parts.join(" · ")}`;
+  const who = ctx.profile.name && ctx.profile.name !== "나" ? `${ctx.profile.name} · ` : "";
+  return `${who}${parts.join(" · ")}`;
 }
 
 function transitSummary(ctx: DailyContext): string {

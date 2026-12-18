@@ -14,6 +14,8 @@ interface AppState {
   removePerson: (id: string) => Promise<void>;
   toggleSlot: (key: string) => Promise<void>;
   resetAll: () => Promise<void>;
+  /** 백업 가져오기처럼 저장소를 통째로 바꾼 뒤 화면 상태를 다시 읽는다. */
+  refresh: () => Promise<void>;
   signature: string;
 }
 
@@ -27,6 +29,7 @@ const NOOP_STATE: AppState = {
   removePerson: async () => {},
   toggleSlot: async () => {},
   resetAll: async () => {},
+  refresh: async () => {},
   signature: "",
 };
 
@@ -101,6 +104,17 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     setSlots({});
   }, [repo]);
 
+  const refresh = useCallback(async () => {
+    const [nextProfile, nextPeople, nextSlots] = await Promise.all([
+      repo.getProfile(),
+      repo.listPeople(),
+      repo.getSlots(),
+    ]);
+    setProfile(nextProfile);
+    setPeople(nextPeople);
+    setSlots(nextSlots);
+  }, [repo]);
+
   const value: AppState = {
     ready,
     profile,
@@ -111,6 +125,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     removePerson,
     toggleSlot,
     resetAll,
+    refresh,
     signature: profile ? profileSignature(profile) : "",
   };
 
