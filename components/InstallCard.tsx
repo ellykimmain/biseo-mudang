@@ -69,7 +69,7 @@ export function InstallCard({
       disabled={busy}
       className="press shrink-0 rounded-full bg-green px-4 py-2.5 text-[13px] font-bold leading-none text-white"
     >
-      {variant === "ribbon" ? "📲 앱처럼 설치" : "📲 홈 화면에 앱처럼 설치"}
+      {variant === "ribbon" ? "📲 앱처럼 설치" : "📲 설치"}
     </button>
   );
 

@@ -310,7 +310,7 @@ export function TodayTab({
                 <span className="num shrink-0 text-[14px] font-semibold tracking-[-0.01em] text-[#5A5E64]">
                   {prettyTime(avoidSlot.time)}
                 </span>
-                <span className="min-w-0 truncate text-[13.5px] text-muted">이 시간은 {avoidSlot.label}에 어울립니다</span>
+                <span className="min-w-0 text-[13px] leading-snug text-muted">이 시간은 {avoidSlot.label}에 어울립니다</span>
               </div>
             </>
           ) : null}
