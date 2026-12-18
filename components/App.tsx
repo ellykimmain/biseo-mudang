@@ -52,6 +52,13 @@ function Shell({ preview }: { preview: DatePreview }) {
   const profile = saved ?? sample;
   const isSample = !saved && Boolean(sample);
 
+  // 첫 페인트용 표식(html[data-profile])을 실제 상태와 맞춘다.
+  // 데이터를 지우면 이 표식이 남아 온보딩이 숨는 일이 없도록 여기서 지운다.
+  useEffect(() => {
+    if (profile) document.documentElement.dataset.profile = "1";
+    else delete document.documentElement.dataset.profile;
+  }, [profile]);
+
   useEffect(() => {
     try {
       const requested = new URLSearchParams(window.location.search).get("tab");
@@ -108,7 +115,17 @@ function Shell({ preview }: { preview: DatePreview }) {
         preview={preview}
         onDone={async (next) => {
           setSample(null);
-          await saveProfile(next);
+          try {
+            await saveProfile(next);
+          } catch (error) {
+            toast(
+              error instanceof StorageFullError
+                ? "저장 공간이 부족해요. 브라우저 저장 공간을 정리한 뒤 다시 시도해 주세요"
+                : "명식을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요",
+              "error",
+            );
+            throw error;
+          }
         }}
         onSample={() => setSample(SAMPLE_PROFILE)}
         onRestored={async () => {

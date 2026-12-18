@@ -50,14 +50,19 @@ export function Onboarding({
       industry: DEFAULT_INDUSTRY,
       has_birth_time: timeOpen && Boolean(birthTime),
     });
-    await onDone({
-      name: "",
-      birthDate: check.date,
-      birthTime: timeOpen && birthTime ? birthTime : null,
-      industry: DEFAULT_INDUSTRY,
-      birthCity: "서울",
-      createdAt: new Date().toISOString(),
-    });
+    try {
+      await onDone({
+        name: "",
+        birthDate: check.date,
+        birthTime: timeOpen && birthTime ? birthTime : null,
+        industry: DEFAULT_INDUSTRY,
+        birthCity: "서울",
+        createdAt: new Date().toISOString(),
+      });
+    } catch {
+      // 저장에 실패해도 입력을 잃지 않는다 — App이 토스트로 이유를 알린다.
+      setSubmitting(false);
+    }
   };
 
   return (
