@@ -388,7 +388,7 @@ export function TodayTab({
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
-            placeholder="선택 · 비우면 이름 수비학만 빼고 계산"
+            placeholder="선택 · 비워도 됩니다"
             maxLength={20}
             className="min-w-0 flex-1 bg-transparent text-right text-[13px] font-medium text-ink outline-none placeholder:text-[#C0C3C8]"
           />
