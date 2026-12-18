@@ -124,6 +124,17 @@ export function Onboarding({
           {preview.evidence}
         </p>
 
+        <div className="rise mt-3 flex flex-wrap gap-1.5" style={{ animationDelay: "250ms" }}>
+          {["4체계 교차", "미팅·계약 시간", "이번 주 택일"].map((label) => (
+            <span
+              key={label}
+              className="rounded-full bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold text-[#7B7F85] ring-1 ring-inset ring-black/[0.03]"
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+
         {/* 생년월일 한 칸 */}
         <div className="rise mt-4" style={{ animationDelay: "290ms" }}>
           <label className="block rounded-[22px] bg-card px-5 pb-4 pt-3.5 shadow-card">
@@ -185,7 +196,7 @@ export function Onboarding({
         </div>
       </main>
 
-      <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-canvas via-canvas to-canvas/0 px-5 pb-3 pt-4">
+      <div className="mt-auto px-5 pb-3 pt-4">
         <button
           onClick={() => void submit()}
           disabled={!check.ok || submitting}
