@@ -164,7 +164,8 @@ export function buildDatePreview(dateStr: string): DatePreview {
     bestLabel: labels.best,
     avoidTime,
     avoidLabel: labels.avoid,
-    evidence: `일진 ${pillars.day} · 월건 ${pillars.month} · 날짜수 ${dayNumber} · 카드 ${cardLabel(card)}`,
+    // 첫 화면은 한글 음만 쓴다 — 한자 글리프를 부르면 폰트 조각이 더 내려받는다.
+    evidence: `일진 ${pillarKr(pillars.day)} · 월건 ${pillarKr(pillars.month)} · 날짜수 ${dayNumber} · 카드 ${cardLabel(card)}`,
     cardLabel: cardLabel(card),
     dayNumber,
   };
