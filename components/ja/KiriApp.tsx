@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import KiriLoading from "./KiriLoading";
+import KiriLoading, { KIRI_LOADING_STEPS } from "./KiriLoading";
 import KiriResultView from "./KiriResultView";
 import type { KiriConcern, KiriGender, KiriResult } from "@/lib/kiri-types";
 
@@ -34,8 +34,9 @@ const CONCERN_OPTIONS: { key: KiriConcern; label: string; hint: string }[] = [
   { key: "today", label: "今日の運勢", hint: "今日の日柱と一手" },
 ];
 
-const MIN_LOADING_MS = 2100;
-const STEP_TIMES = [700, 1400];
+/* 鑑定中は最低 4.2 秒。3 段のチェックを 1.2 秒間隔で順に ✓ にし、最後の✓から少し置いて結果へ。 */
+const MIN_LOADING_MS = 4200;
+const STEP_TIMES = [1200, 2400, 3600];
 
 /* 生年月日はブラウザのロケールに左右される input[type=date] を使わず、年・月・日の3セレクトで聞く。 */
 const BIRTH_MIN_YEAR = 1900;
@@ -169,7 +170,7 @@ export default function KiriApp() {
         const remain = MIN_LOADING_MS - (performance.now() - started);
         if (remain > 0) await new Promise((r) => window.setTimeout(r, remain));
         if (runRef.current !== runId) return;
-        setLoadingStep(2);
+        setLoadingStep(KIRI_LOADING_STEPS.length);
         setResult(data);
         setPhase("result");
         window.scrollTo(0, 0);

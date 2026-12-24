@@ -1,11 +1,9 @@
 "use client";
 
-import NebulaCanvas from "./NebulaCanvas";
-
 export const KIRI_LOADING_STEPS = [
-  "生年月日・節気から命式を算出中…",
-  "星雲と大運の配置をマッピング中…",
-  "今月のタロットを一枚抽出中…",
+  "命式を算出中",
+  "今年の流れを照合中",
+  "今の一手を整えています",
 ];
 
 function CheckMark() {
@@ -22,10 +20,20 @@ function CheckMark() {
   );
 }
 
+/** 鑑定中 — 星雲の動画(ループ・無音)を全画面に敷き、暗いベールの上に 3 段のチェックを重ねる。 */
 export default function KiriLoading({ step }: { step: number }) {
   return (
     <div className="kiri-loading" role="status" aria-live="polite" aria-label="鑑定中">
-      <NebulaCanvas className="kiri-loading-canvas" />
+      <video
+        className="kiri-loading-video"
+        src="/ja/kiri-nebula.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
       <div className="kiri-loading-scrim" aria-hidden="true" />
       <div className="kiri-loading-center">
         <div className="kiri-loading-ring" aria-hidden="true">
