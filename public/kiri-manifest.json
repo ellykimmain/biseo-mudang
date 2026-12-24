@@ -1,0 +1,23 @@
+{
+  "name": "キリ｜四柱とタロット",
+  "short_name": "キリ",
+  "description": "流れてくる四柱推命が当たらない人へ。命式を正しく出して、今の一手だけ読む。",
+  "lang": "ja",
+  "start_url": "/ja",
+  "scope": "/ja",
+  "display": "standalone",
+  "background_color": "#0B0F1A",
+  "theme_color": "#0B0F1A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1409 @@
+/* キリ｜四柱とタロット (/ja)
+ * トーン: 冷たく澄んだ夜・観測と記録・夜にメモ帳へ書き留めた一行。
+ * 水晶玉/紫グラデーション/占い師の幕は使わない。
+ * 色: 夜の紺黒 #0B0F1A〜#121826 / 星光の青 #7EB8D4 / 月明かりの金 #E8D5A3(ごく少量) / 本文 #E6EAF0 / 補助 #8B93A7
+ */
+
+html.kiri-html {
+  --kiri-bg: #0B0F1A;
+  --kiri-bg-2: #121826;
+  --kiri-panel: #101522;
+  --kiri-ink: #E6EAF0;
+  --kiri-soft: #C9D0DC;
+  --kiri-muted: #8B93A7;
+  --kiri-faint: #5F677B;
+  --kiri-blue: #7EB8D4;
+  --kiri-blue-dim: rgba(126, 184, 212, 0.12);
+  --kiri-gold: #E8D5A3;
+  --kiri-line: rgba(230, 234, 240, 0.08);
+  --kiri-line-strong: rgba(230, 234, 240, 0.16);
+  --kiri-sans: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "IPAGothic", "Noto Sans CJK KR", sans-serif;
+  --kiri-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif CJK KR", serif;
+  color-scheme: dark;
+  background: #0B0F1A;
+}
+
+html.kiri-html body {
+  background: #0B0F1A !important;
+  color: #E6EAF0;
+  font-family: var(--kiri-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
+
+html.kiri-html ::selection {
+  background: rgba(126, 184, 212, 0.4);
+  color: #fff;
+}
+
+.kiri-shell {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--kiri-ink);
+  font-family: var(--kiri-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  background: linear-gradient(180deg, #0B0F1A 0%, #0d1220 46%, #121826 100%);
+}
+
+/* 細い星の点だけの静かな夜 */
+.kiri-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(1px 1px at 7% 11%, rgba(230, 236, 244, 0.55), transparent),
+    radial-gradient(1px 1px at 21% 26%, rgba(230, 236, 244, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 36% 8%, rgba(126, 184, 212, 0.55), transparent),
+    radial-gradient(1px 1px at 58% 15%, rgba(230, 236, 244, 0.45), transparent),
+    radial-gradient(1px 1px at 78% 6%, rgba(230, 236, 244, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 91% 22%, rgba(232, 213, 163, 0.4), transparent),
+    radial-gradient(1px 1px at 14% 44%, rgba(230, 236, 244, 0.3), transparent),
+    radial-gradient(1px 1px at 45% 38%, rgba(230, 236, 244, 0.26), transparent),
+    radial-gradient(1.5px 1.5px at 69% 33%, rgba(126, 184, 212, 0.4), transparent),
+    radial-gradient(1px 1px at 88% 47%, rgba(230, 236, 244, 0.34), transparent),
+    radial-gradient(1px 1px at 5% 62%, rgba(230, 236, 244, 0.28), transparent),
+    radial-gradient(1.5px 1.5px at 31% 58%, rgba(126, 184, 212, 0.35), transparent),
+    radial-gradient(1px 1px at 52% 66%, rgba(230, 236, 244, 0.3), transparent),
+    radial-gradient(1px 1px at 75% 61%, rgba(230, 236, 244, 0.38), transparent),
+    radial-gradient(1px 1px at 95% 69%, rgba(230, 236, 244, 0.3), transparent),
+    radial-gradient(1.5px 1.5px at 18% 79%, rgba(232, 213, 163, 0.32), transparent),
+    radial-gradient(1px 1px at 41% 86%, rgba(230, 236, 244, 0.32), transparent),
+    radial-gradient(1px 1px at 63% 81%, rgba(126, 184, 212, 0.36), transparent),
+    radial-gradient(1.5px 1.5px at 84% 90%, rgba(230, 236, 244, 0.36), transparent),
+    radial-gradient(1px 1px at 10% 96%, rgba(230, 236, 244, 0.26), transparent),
+    radial-gradient(1px 1px at 28% 36%, rgba(230, 236, 244, 0.22), transparent),
+    radial-gradient(1px 1px at 66% 52%, rgba(230, 236, 244, 0.22), transparent);
+  opacity: 0.95;
+}
+
+.kiri-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(130% 75% at 50% 0%, rgba(18, 24, 38, 0) 0%, rgba(11, 15, 26, 0.4) 62%, rgba(11, 15, 26, 0.85) 100%);
+}
+
+.kiri-main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 18px 18px calc(44px + env(safe-area-inset-bottom));
+}
+
+/* ── ヘッダー（ロゴは小さなウォーターマーク） ───── */
+
+.kiri-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 2px 0;
+}
+
+.kiri-brand {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(230, 234, 240, 0.82);
+  line-height: 1.2;
+}
+
+.kiri-top-sub {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--kiri-faint);
+}
+
+/* ── ヒーロー（左揃え・最大2行） ───────────────── */
+
+.kiri-hero {
+  padding: 48px 2px 26px;
+}
+
+.kiri-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--kiri-blue);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kiri-eyebrow::before {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: var(--kiri-blue);
+  opacity: 0.7;
+}
+
+.kiri-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+  margin: 0 0 14px;
+  color: var(--kiri-ink);
+  text-align: left;
+}
+
+.kiri-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--kiri-muted);
+  letter-spacing: 0.02em;
+}
+
+/* ── 面（平坦な夜のカード） ───────────────────── */
+
+.kiri-panel,
+.kiri-section {
+  position: relative;
+  border-radius: 18px;
+  background: var(--kiri-panel);
+  border: 1px solid var(--kiri-line);
+  padding: 22px 18px 24px;
+}
+
+.kiri-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kiri-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.kiri-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--kiri-muted);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.kiri-label span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--kiri-faint);
+  font-weight: 400;
+}
+
+.kiri-input {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--kiri-bg);
+  border: 1px solid var(--kiri-line-strong);
+  border-radius: 12px;
+  padding: 13px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--kiri-ink);
+  font-family: inherit;
+  outline: none;
+  min-height: 50px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kiri-input::placeholder {
+  color: var(--kiri-faint);
+}
+
+.kiri-input:focus {
+  border-color: var(--kiri-blue);
+  box-shadow: 0 0 0 3px rgba(126, 184, 212, 0.16);
+}
+
+/* 生年月日：年・月・日の3セレクト（ブラウザのロケールで mm/dd/yyyy と出る input[type=date] の代わり） */
+.kiri-birth-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 8px;
+}
+
+.kiri-select.kiri-birth-select {
+  padding: 13px 25px 13px 10px;
+  background-position: right 9px center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+.kiri-select.kiri-birth-select.is-empty {
+  color: #6E7689;
+}
+
+.kiri-select {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%237EB8D4' stroke-width='1.5' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  text-overflow: ellipsis;
+}
+
+.kiri-select option {
+  background: #0B0F1A;
+  color: #E6EAF0;
+}
+
+.kiri-select.is-disabled {
+  opacity: 0.35;
+}
+
+.kiri-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--kiri-soft);
+  cursor: pointer;
+  user-select: none;
+  padding: 8px 2px;
+  position: relative;
+}
+
+.kiri-check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.kiri-check-box {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(230, 234, 240, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--kiri-bg);
+  transition: all 0.2s;
+}
+
+.kiri-check.is-on .kiri-check-box {
+  background: var(--kiri-blue);
+  border-color: var(--kiri-blue);
+}
+
+.kiri-check.is-on .kiri-check-box::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #0B0F1A;
+  border-bottom: 2px solid #0B0F1A;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.kiri-check.is-on {
+  color: var(--kiri-ink);
+}
+
+.kiri-check input:focus-visible + .kiri-check-box {
+  box-shadow: 0 0 0 3px rgba(126, 184, 212, 0.3);
+}
+
+.kiri-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--kiri-bg);
+  border: 1px solid var(--kiri-line);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.kiri-seg-btn {
+  padding: 10px 4px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--kiri-muted);
+  letter-spacing: 0.06em;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+/* 「未選択」は既定の状態なのでアクセントを塗らず、暗いアウトラインだけで静かに示す。 */
+.kiri-seg-btn.is-neutral {
+  color: var(--kiri-soft);
+  background: rgba(230, 234, 240, 0.03);
+  border-color: var(--kiri-line-strong);
+  font-weight: 500;
+}
+
+/* 男性・女性を実際に選んだときだけアクセントで強調する。 */
+.kiri-seg-btn.is-active {
+  color: #0B0F1A;
+  background: var(--kiri-blue);
+  border-color: var(--kiri-blue);
+  font-weight: 600;
+}
+
+.kiri-concerns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.kiri-concern {
+  position: relative;
+  text-align: left;
+  padding: 13px 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--kiri-line);
+  background: var(--kiri-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.2s;
+}
+
+.kiri-concern-mark {
+  font-size: 10px;
+  color: var(--kiri-faint);
+  transition: color 0.2s;
+  line-height: 1.2;
+}
+
+.kiri-concern-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kiri-soft);
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+.kiri-concern-hint {
+  font-size: 10.5px;
+  color: var(--kiri-faint);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+.kiri-concern.is-active {
+  border-color: var(--kiri-blue);
+  background: rgba(126, 184, 212, 0.08);
+}
+
+.kiri-concern.is-active .kiri-concern-mark {
+  color: var(--kiri-blue);
+}
+
+.kiri-concern.is-active .kiri-concern-label {
+  color: var(--kiri-ink);
+}
+
+.kiri-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--kiri-gold);
+  background: rgba(232, 213, 163, 0.06);
+  border: 1px solid rgba(232, 213, 163, 0.32);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.kiri-submit {
+  position: relative;
+  margin-top: 2px;
+  width: 100%;
+  padding: 15px 16px 14px;
+  border-radius: 12px;
+  background: var(--kiri-gold);
+  color: #0B0F1A;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.kiri-submit:active {
+  transform: scale(0.99);
+  opacity: 0.92;
+}
+
+.kiri-submit-main {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  line-height: 1.4;
+}
+
+.kiri-submit-sub {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  opacity: 0.64;
+}
+
+.kiri-footer {
+  padding: 28px 6px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.kiri-footnote {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--kiri-faint);
+  line-height: 1.8;
+}
+
+.kiri-footnote.is-faint {
+  color: rgba(95, 103, 123, 0.75);
+}
+
+.kiri-again {
+  margin-top: 18px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--kiri-line-strong);
+  color: var(--kiri-muted);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  background: transparent;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.kiri-again:active {
+  color: var(--kiri-ink);
+  border-color: var(--kiri-blue);
+}
+
+/* ── 結果: 見出し ─────────────────────────────── */
+
+.kiri-identity {
+  padding: 30px 2px 20px;
+}
+
+.kiri-name {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  letter-spacing: 0.03em;
+  color: var(--kiri-ink);
+  line-height: 1.45;
+}
+
+.kiri-name span {
+  font-size: 13px;
+  color: var(--kiri-muted);
+  margin-left: 4px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.kiri-birth {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--kiri-muted);
+  letter-spacing: 0.04em;
+}
+
+.kiri-result {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── 結果 ①: シェアカード（夜のメモ帳の一文） ───── */
+
+.kiri-card {
+  position: relative;
+  border-radius: 20px;
+  background: #0B0F1A;
+  background-image: radial-gradient(120% 55% at 50% 0%, rgba(126, 184, 212, 0.05), transparent 62%);
+  border: 1px solid rgba(230, 234, 240, 0.07);
+  box-shadow: 0 30px 70px -45px rgba(0, 0, 0, 0.95);
+  padding: 60px 24px 30px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.kiri-card-main {
+  margin: 0;
+  font-family: var(--kiri-serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.52;
+  letter-spacing: 0.04em;
+  color: #F1F3F7;
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.kiri-card-rule {
+  display: block;
+  width: 80%;
+  height: 1px;
+  margin: 20px 0 0;
+  background: linear-gradient(90deg, #E8D5A3 0%, rgba(232, 213, 163, 0.4) 60%, transparent 100%);
+}
+
+.kiri-card-sub {
+  margin: 26px 0 0;
+  font-family: var(--kiri-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.72;
+  letter-spacing: 0.04em;
+  color: #DCE1E9;
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.kiri-card-divider {
+  display: block;
+  height: 1px;
+  margin: 52px 0 0;
+  background: rgba(230, 234, 240, 0.12);
+}
+
+.kiri-card-label {
+  margin: 18px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--kiri-muted);
+  line-height: 1.7;
+}
+
+.kiri-card-meta {
+  margin: 8px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--kiri-faint);
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.kiri-card-watermark {
+  margin: 56px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: rgba(230, 234, 240, 0.5);
+  line-height: 1.4;
+}
+
+.kiri-share-row {
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 2px;
+}
+
+.kiri-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 147, 167, 0.34);
+  background: rgba(18, 24, 38, 0.72);
+  color: var(--kiri-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.kiri-share:active {
+  transform: scale(0.98);
+  border-color: rgba(139, 147, 167, 0.52);
+  background: rgba(24, 32, 50, 0.9);
+}
+
+@media (hover: hover) {
+  .kiri-share:hover {
+    border-color: rgba(139, 147, 167, 0.52);
+    background: rgba(24, 32, 50, 0.9);
+  }
+}
+
+/* ── 結果 ②: 命式 ─────────────────────────────── */
+
+.kiri-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kiri-h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--kiri-ink);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.kiri-h2 em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--kiri-faint);
+}
+
+.kiri-chip {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 184, 212, 0.35);
+  color: var(--kiri-blue);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.kiri-chip.is-quiet {
+  border-color: var(--kiri-line);
+  color: var(--kiri-faint);
+}
+
+.kiri-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px 0 14px;
+}
+
+.kiri-pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px 8px;
+  border-left: 1px solid var(--kiri-line);
+  position: relative;
+}
+
+.kiri-pillar:first-child {
+  border-left: none;
+}
+
+.kiri-pillar.is-day {
+  background: linear-gradient(180deg, rgba(232, 213, 163, 0.05), rgba(232, 213, 163, 0));
+  border-left-color: rgba(232, 213, 163, 0.28);
+}
+
+.kiri-pillar.is-day::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 213, 163, 0), rgba(232, 213, 163, 0.6), rgba(232, 213, 163, 0));
+}
+
+.kiri-pillar.is-day + .kiri-pillar {
+  border-left-color: rgba(232, 213, 163, 0.28);
+}
+
+.kiri-pillar-label {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--kiri-muted);
+  margin-bottom: 3px;
+}
+
+.kiri-pillar.is-day .kiri-pillar-label {
+  color: var(--kiri-gold);
+}
+
+.kiri-pillar-stem {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.kiri-pillar-branch {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--kiri-ink);
+}
+
+.kiri-pillar-sub {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--kiri-muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.kiri-pillar-animal {
+  font-size: 9.5px;
+  color: var(--kiri-faint);
+  line-height: 1.5;
+}
+
+.kiri-pillar-unknown {
+  font-size: 11px;
+  color: var(--kiri-muted);
+  padding: 30px 0 32px;
+  letter-spacing: 0.06em;
+}
+
+/* 五行の円形ダイアグラム + 事実 */
+
+.kiri-chart-mid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0 12px;
+  border-top: 1px solid var(--kiri-line);
+}
+
+.kiri-el-ring {
+  width: 176px;
+  height: 176px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.kiri-ring-guide {
+  fill: none;
+  stroke: rgba(230, 234, 240, 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.kiri-ring-web {
+  fill: none;
+  stroke: rgba(126, 184, 212, 0.16);
+  stroke-width: 1;
+}
+
+.kiri-ring-key {
+  font-family: var(--kiri-sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kiri-ring-count {
+  font-family: var(--kiri-sans);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.kiri-chart-side {
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.kiri-chart-cap {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--kiri-blue);
+  margin-bottom: 4px;
+}
+
+.kiri-daymaster {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--kiri-muted);
+}
+
+.kiri-daymaster strong {
+  display: block;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--kiri-ink);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.kiri-daymaster-reading {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--kiri-blue);
+  margin-bottom: 2px;
+}
+
+.kiri-daymaster-el {
+  display: block;
+  font-size: 12px;
+  color: var(--kiri-soft);
+}
+
+.kiri-el-facts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--kiri-line);
+}
+
+.kiri-el-facts div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.kiri-el-facts dt {
+  color: var(--kiri-faint);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.kiri-el-facts dd {
+  margin: 0;
+  color: var(--kiri-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.kiri-el-facts i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 234, 240, 0.25);
+  flex-shrink: 0;
+}
+
+.kiri-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--kiri-line);
+}
+
+.kiri-h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--kiri-blue);
+  font-weight: 500;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  line-height: 1.6;
+}
+
+.kiri-h3-sub {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--kiri-faint);
+  font-weight: 400;
+}
+
+.kiri-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--kiri-soft);
+  letter-spacing: 0.015em;
+}
+
+.kiri-flow-head {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kiri-ink);
+  letter-spacing: 0.03em;
+  line-height: 1.55;
+}
+
+.kiri-advice {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--kiri-line);
+  border-left: 2px solid var(--kiri-blue);
+  background: rgba(126, 184, 212, 0.05);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--kiri-soft);
+}
+
+.kiri-advice-label {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--kiri-blue);
+  border: 1px solid rgba(126, 184, 212, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-right: 8px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.kiri-dayun {
+  margin: 16px 0 0;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--kiri-muted);
+  letter-spacing: 0.02em;
+}
+
+.kiri-dayun span {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--kiri-blue);
+  border: 1px solid rgba(126, 184, 212, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-right: 8px;
+}
+
+/* ── 結果 ③: 線画タロット 1枚 ─────────────────── */
+
+.kiri-tarot-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 2px;
+  perspective: 1100px;
+}
+
+.kiri-tarot {
+  position: relative;
+  width: 172px;
+  height: 258px;
+  border-radius: 14px;
+  padding: 0;
+  z-index: 1;
+}
+
+.kiri-tarot-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.kiri-tarot.is-flipped .kiri-tarot-inner {
+  transform: rotateY(180deg);
+}
+
+.kiri-tarot-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #121826 0%, #0c1120 100%);
+  border: 1px solid rgba(230, 234, 240, 0.22);
+}
+
+.kiri-tarot-face::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(230, 234, 240, 0.07);
+  pointer-events: none;
+}
+
+.kiri-tarot-back {
+  color: var(--kiri-soft);
+}
+
+.kiri-tarot-back-glyph {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 184, 212, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--kiri-blue);
+  box-shadow: 0 0 0 6px rgba(126, 184, 212, 0.04);
+}
+
+.kiri-tarot-back-cap {
+  position: absolute;
+  bottom: 40px;
+  font-size: 8.5px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--kiri-faint);
+}
+
+.kiri-tarot-watermark {
+  position: absolute;
+  bottom: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(230, 234, 240, 0.45);
+}
+
+.kiri-tarot-front {
+  transform: rotateY(180deg);
+}
+
+.kiri-tarot-no {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--kiri-muted);
+  font-weight: 500;
+}
+
+.kiri-tarot-art {
+  width: 112px;
+  height: 112px;
+  color: var(--kiri-blue);
+  margin-top: 6px;
+}
+
+.kiri-tarot-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--kiri-ink);
+  line-height: 1.4;
+  text-indent: 0.12em;
+}
+
+.kiri-tarot-pos {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--kiri-muted);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.kiri-tarot.is-flipped {
+  box-shadow: 0 0 0 1px rgba(126, 184, 212, 0.22), 0 20px 50px -26px rgba(126, 184, 212, 0.45);
+  transition: box-shadow 0.4s;
+}
+
+.kiri-tarot-hint {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--kiri-faint);
+}
+
+.kiri-reveal {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(8px);
+  transition: max-height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s 0.1s, transform 0.45s 0.1s;
+}
+
+.kiri-reveal.is-open {
+  max-height: 460px;
+  opacity: 1;
+  transform: none;
+  margin-top: 18px;
+}
+
+.kiri-tarot-reading {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--kiri-soft);
+  letter-spacing: 0.015em;
+}
+
+.kiri-action {
+  margin-top: 14px;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--kiri-gold);
+}
+
+.kiri-action-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--kiri-gold);
+  margin-bottom: 4px;
+}
+
+.kiri-action p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  font-weight: 600;
+  color: var(--kiri-ink);
+  letter-spacing: 0.02em;
+}
+
+/* ── ローディング: 星雲ワープ（約2秒だけ強く） ── */
+
+.kiri-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0B0F1A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kiri-loading-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kiri-loading-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 36% at 50% 50%, rgba(11, 15, 26, 0.78) 0%, rgba(11, 15, 26, 0.42) 52%, rgba(11, 15, 26, 0) 82%);
+}
+
+.kiri-loading-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.kiri-loading-ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.kiri-loading-ring-line {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 184, 212, 0.18);
+  border-top-color: var(--kiri-blue);
+  border-right-color: rgba(126, 184, 212, 0.4);
+  animation: kiri-rotate 1.9s linear infinite;
+}
+
+.kiri-loading-ring-core {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  color: var(--kiri-ink);
+  animation: kiri-breathe 2.4s ease-in-out infinite;
+}
+
+.kiri-loading-title {
+  margin: 0 0 22px;
+  font-size: 10.5px;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--kiri-muted);
+}
+
+.kiri-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+.kiri-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: #5e667b;
+  opacity: 0.72;
+  transform: translateY(3px);
+  transition: opacity 0.4s ease, transform 0.4s ease, color 0.4s ease;
+  text-shadow: 0 1px 10px rgba(11, 15, 26, 0.95);
+}
+
+.kiri-step-mark {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.kiri-step-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* 進行中の段だけを明るく：文字は白、印は青いリングと脈打つ点。 */
+.kiri-step.is-active {
+  opacity: 1;
+  color: var(--kiri-ink);
+  font-weight: 600;
+  transform: none;
+}
+
+.kiri-step.is-active .kiri-step-mark {
+  border: 1px solid rgba(126, 184, 212, 0.5);
+  background: rgba(126, 184, 212, 0.07);
+  box-shadow: 0 0 0 4px rgba(126, 184, 212, 0.08);
+}
+
+.kiri-step.is-active .kiri-step-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--kiri-blue);
+  animation: kiri-pulse 1s ease-in-out infinite;
+}
+
+/* 済んだ段には小さなチェック。文字はでしゃばらず、チェックだけ青く。 */
+.kiri-step.is-past {
+  opacity: 0.86;
+  color: var(--kiri-muted);
+  transform: none;
+}
+
+.kiri-step.is-past .kiri-step-mark {
+  border: 1px solid rgba(126, 184, 212, 0.42);
+  background: rgba(126, 184, 212, 0.1);
+  color: var(--kiri-blue);
+  animation: kiri-check-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes kiri-check-in {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── モーション（控えめ） ─────────────────────── */
+
+@keyframes kiri-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kiri-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes kiri-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiri-shell *,
+  .kiri-shell *::before,
+  .kiri-shell *::after,
+  .kiri-loading *,
+  .kiri-loading *::before,
+  .kiri-loading *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
