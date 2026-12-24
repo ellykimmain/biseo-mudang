@@ -81,6 +81,7 @@ export default function KiriResultView({
     flow,
     daYun,
     card,
+    todayFortune,
     oneLinerMeta,
     tarot,
     lucky,
@@ -184,6 +185,40 @@ export default function KiriResultView({
           <h3 className="kiri-h3">気質</h3>
           <p className="kiri-text">{temperament}</p>
         </div>
+
+        {/* 今日の運勢 — 今日の日柱 × 日主 */}
+        <section className="kiri-today" aria-label={todayFortune.label}>
+          <div className="kiri-today-head">
+            <h3 className="kiri-h3">
+              {todayFortune.label}
+              <span className="kiri-h3-sub">TODAY</span>
+            </h3>
+            <span className="kiri-chip">
+              {todayFortune.dayPillar}・{todayFortune.tenGod}
+            </span>
+          </div>
+          <p className="kiri-today-date">
+            {todayFortune.dateLabel}・{todayFortune.dayPillarReading}
+          </p>
+          <p className="kiri-today-one">
+            <span className="kiri-today-one-label">{todayFortune.oneLineLabel}</span>
+            {todayFortune.headline}
+          </p>
+          <dl className="kiri-today-facts">
+            <div>
+              <dt>やること</dt>
+              <dd>{todayFortune.do}</dd>
+            </div>
+            <div>
+              <dt>避けること</dt>
+              <dd>{todayFortune.avoid}</dd>
+            </div>
+          </dl>
+          <p className="kiri-today-meta">
+            {todayFortune.dayPillar}（{todayFortune.dayPillarReading}）・{todayFortune.tenGod}／{todayFortune.stateLabel}
+            ・{todayFortune.relationKind}（{todayFortune.relationText}）・{todayFortune.branchRelation}
+          </p>
+        </section>
 
         <div className="kiri-block">
           <h3 className="kiri-h3">

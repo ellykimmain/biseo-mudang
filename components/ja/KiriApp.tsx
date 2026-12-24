@@ -31,6 +31,7 @@ const CONCERN_OPTIONS: { key: KiriConcern; label: string; hint: string }[] = [
   { key: "love", label: "恋愛・人間関係", hint: "縁と距離" },
   { key: "work", label: "仕事・転機", hint: "動くか、待つか" },
   { key: "money", label: "金運", hint: "稼ぐか、守るか" },
+  { key: "today", label: "今日の運勢", hint: "今日の日柱と一手" },
 ];
 
 const MIN_LOADING_MS = 2100;

@@ -423,6 +423,29 @@ html.kiri-html ::selection {
   color: var(--kiri-ink);
 }
 
+/* 5つ目(今日の運勢)は 2 列をまたぐ横長タイル。4つの四角の下に静かに収める。 */
+.kiri-concern:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px 12px;
+}
+
+.kiri-concern:last-child:nth-child(odd) .kiri-concern-mark {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+
+.kiri-concern:last-child:nth-child(odd) .kiri-concern-label {
+  flex: 1 1 auto;
+}
+
+.kiri-concern:last-child:nth-child(odd) .kiri-concern-hint {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .kiri-error {
   margin: 0;
   font-size: 13px;
@@ -557,18 +580,20 @@ html.kiri-html ::selection {
   overflow: hidden;
 }
 
+/* ヒーロー一文。`\n` はサーバー(kiri.ts)が入れた意図した改行。
+ * pre-line でそれを活かし、keep-all で `合う / うな。` のような語中の折り返しを防ぐ。 */
 .kiri-card-main {
   margin: 0;
   font-family: var(--kiri-serif);
-  font-size: 32px;
+  font-size: clamp(24px, 6.8vw, 30px);
   font-weight: 600;
-  line-height: 1.52;
+  line-height: 1.5;
   letter-spacing: 0.04em;
   color: #F1F3F7;
-  word-break: normal;
+  white-space: pre-line;
+  word-break: keep-all;
   line-break: strict;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
 }
 
 .kiri-card-rule {
@@ -582,15 +607,15 @@ html.kiri-html ::selection {
 .kiri-card-sub {
   margin: 26px 0 0;
   font-family: var(--kiri-serif);
-  font-size: 19px;
+  font-size: clamp(16px, 4.9vw, 19px);
   font-weight: 500;
   line-height: 1.72;
   letter-spacing: 0.04em;
   color: #DCE1E9;
-  word-break: normal;
+  white-space: pre-line;
+  word-break: keep-all;
   line-break: strict;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
 }
 
 .kiri-card-divider {
@@ -626,6 +651,108 @@ html.kiri-html ::selection {
   text-indent: 0.3em;
   color: rgba(230, 234, 240, 0.5);
   line-height: 1.4;
+}
+
+/* ── 結果 ①-a: 今日の運勢（今日の日柱 × 日主） ──── */
+
+.kiri-today {
+  margin-top: 18px;
+  padding: 15px 14px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--kiri-line);
+  border-left: 2px solid var(--kiri-blue);
+  background: rgba(11, 15, 26, 0.72);
+}
+
+.kiri-today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.kiri-today-head .kiri-h3 {
+  margin: 0;
+}
+
+.kiri-today-date {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--kiri-muted);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.kiri-today-one {
+  margin: 0;
+  font-family: var(--kiri-serif);
+  font-size: clamp(15px, 4.4vw, 17px);
+  font-weight: 600;
+  line-height: 1.68;
+  letter-spacing: 0.03em;
+  color: var(--kiri-ink);
+  white-space: pre-line;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.kiri-today-one-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--kiri-sans);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--kiri-blue);
+}
+
+.kiri-today-facts {
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kiri-today-facts div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.kiri-today-facts dt {
+  flex-shrink: 0;
+  min-width: 62px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--kiri-faint);
+}
+
+.kiri-today-facts dd {
+  margin: 0;
+  color: var(--kiri-soft);
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.kiri-today-meta {
+  margin: 11px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--kiri-line);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--kiri-faint);
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
 }
 
 .kiri-share-row {

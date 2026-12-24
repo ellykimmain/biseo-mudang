@@ -128,8 +128,8 @@ function buildPrompt(result: KiriResult, input: KiriInput): string {
     daYun: result.daYun?.text ?? null,
     tarot: { name: result.tarot.name, position: result.tarot.positionLabel, keyword: result.tarot.keyword, reading: result.tarot.reading },
     draft: {
-      oneLinerMain: result.card.main,
-      oneLinerSub: result.card.sub,
+      oneLinerMain: result.card.main.replace(/\n/g, ""),
+      oneLinerSub: result.card.sub.replace(/\n/g, ""),
       temperament: result.temperament,
       flowBody: result.flow.body,
       concernAdvice: result.flow.concernAdvice,
@@ -179,7 +179,7 @@ export async function refineKiri(result: KiriResult, input: KiriInput): Promise<
   const next: KiriResult = {
     ...result,
     card: nextCard,
-    oneLiner: `${nextCard.main}${nextCard.sub}`,
+    oneLiner: `${nextCard.main}${nextCard.sub}`.replace(/\n/g, ""),
     temperament: temperament ?? result.temperament,
     flow: {
       ...result.flow,

@@ -7,7 +7,7 @@
 
 import "server-only";
 
-import { dateKey, dayOfYear, daysInMonth, pad2, parseDateKey, todayInSeoul } from "../date";
+import { dateKey, dayOfYear, daysInMonth, pad2, parseDateKey, todayInSeoul, weekdayOf } from "../date";
 import {
   ELEMENT_ORDER,
   GAN,
@@ -16,6 +16,7 @@ import {
   SAENG,
   ZHI_ELEMENT,
   buildPillars,
+  dayPillar,
   ganIndexOf,
   pillarOf,
   yearPillar,
@@ -34,6 +35,7 @@ import type {
   KiriInput,
   KiriPillarCell,
   KiriResult,
+  KiriTodayFortune,
 } from "../kiri-types";
 
 export const KIRI_SITE_URL = "https://biseo-mudang.vercel.app/ja";
@@ -94,7 +96,7 @@ const HOUR_BRANCH_JA = ["子の刻", "丑の刻", "寅の刻", "卯の刻", "辰
 
 export type KiriParseResult = { ok: true; value: KiriInput } | { ok: false; error: string };
 
-const CONCERNS: KiriConcern[] = ["overall", "love", "work", "money"];
+const CONCERNS: KiriConcern[] = ["overall", "love", "work", "money", "today"];
 const GENDERS: KiriGender[] = ["none", "male", "female"];
 
 export function parseKiriInput(raw: unknown, now: Date = new Date()): KiriParseResult {
@@ -132,6 +134,7 @@ const CONCERN_LABEL: Record<KiriConcern, string> = {
   love: "恋愛・人間関係",
   work: "仕事・転機",
   money: "金運",
+  today: "今日の運勢",
 };
 
 /* ── 通変星 ──────────────────────────────────────── */
@@ -230,64 +233,140 @@ function counterElement(ja: string): string {
 
 /* ── ズバリ一言（悩み × 流れ） ──────────────────── */
 
+/* `\n` は結果カードの見た目用の「意図した改行」。
+ * 390px のモバイル幅で `合う / うな。` のように語の途中で折れるのを防ぎ、
+ * `、` の後・文の切れ目といった意味の単位で 1〜2 行に落とす。
+ * 共有文(oneLiner / shareText)では改行を外して 1 本の文に戻す。 */
 const ONE_LINERS: Record<KiriConcern, Record<KiriFlowState, { main: string; sub: string }[]>> = {
   overall: {
     push: [
-      { main: "2027年は、押す年だ。", sub: "迷っている時間だけが敵になる。" },
-      { main: "動くなら、今年。", sub: "悩んで足踏みしている間に、席は埋まる。" },
+      { main: "2027年は、\n押す年だ。", sub: "迷っている時間だけが\n敵になる。" },
+      { main: "動くなら、\n今年。", sub: "悩んで足踏みしている間に、\n席は埋まる。" },
     ],
     steady: [
-      { main: "今年は、まだ動かない。", sub: "春まで温存した方がいい。" },
-      { main: "上げる年じゃない。", sub: "整える年だ。それが終わるまで次は来ない。" },
+      { main: "今年は、\nまだ動かない。", sub: "春まで温存した方がいい。" },
+      { main: "上げる年じゃない。", sub: "整える年だ。\nそれが終わるまで次は来ない。" },
     ],
     guard: [
-      { main: "守りで、当たりの年。", sub: "急いだ分だけ、確実に削られる。" },
-      { main: "今年は、攻めるな。", sub: "守って耐えた者だけが、来年笑う。" },
+      { main: "守りで、\n当たりの年。", sub: "急いだ分だけ、\n確実に削られる。" },
+      { main: "今年は、\n攻めるな。", sub: "守って耐えた者だけが、\n来年笑う。" },
     ],
   },
   love: {
     push: [
-      { main: "追うなら、今。", sub: "待つより、言う側に立て。" },
-      { main: "押し切っていい年。", sub: "相手の出方より、自分の本音を先に出せ。" },
+      { main: "追うなら、\n今。", sub: "待つより、言う側に立て。" },
+      { main: "押し切っていい年。", sub: "相手の出方より、\n自分の本音を先に出せ。" },
     ],
     steady: [
-      { main: "期待するのを、やめろ。", sub: "それで関係はちょうどよくなる。" },
-      { main: "詰め寄るな。", sub: "今年は距離を保つほど、相手が寄ってくる。" },
+      { main: "期待するのを、\nやめろ。", sub: "それで関係は\nちょうどよくなる。" },
+      { main: "詰め寄るな。", sub: "今年は距離を保つほど、\n相手が寄ってくる。" },
     ],
     guard: [
-      { main: "黙って、耐えるな。", sub: "伝わらない優しさは、今年ただの消耗になる。" },
-      { main: "許して、黙って腐るな。", sub: "それだけが今年、身を削る。" },
+      { main: "黙って、\n耐えるな。", sub: "伝わらない優しさは、\n今年ただの消耗になる。" },
+      { main: "許して、\n黙って腐るな。", sub: "それだけが今年、身を削る。" },
     ],
   },
   work: {
     push: [
-      { main: "断る理由を、探すな。", sub: "受ける条件を先に決めろ。" },
-      { main: "動け。", sub: "今年は動いた者から順に、席が埋まる。" },
+      { main: "断る理由を、\n探すな。", sub: "受ける条件を先に決めろ。" },
+      { main: "動け。", sub: "今年は動いた者から順に、\n席が埋まる。" },
     ],
     steady: [
-      { main: "転機は、来ない。", sub: "来るのは、準備が終わった人だけ。" },
-      { main: "今の場所で、粘れ。", sub: "今年の我慢は、来年そのまま武器になる。" },
+      { main: "転機は、\n来ない。", sub: "来るのは、\n準備が終わった人だけ。" },
+      { main: "今の場所で、\n粘れ。", sub: "今年の我慢は、\n来年そのまま武器になる。" },
     ],
     guard: [
-      { main: "辞めるなら、静かに。", sub: "騒いだ分だけ、次が遠のく。" },
-      { main: "今は、張り合うな。", sub: "波が過ぎるまで、実績だけ積んでおけ。" },
+      { main: "辞めるなら、\n静かに。", sub: "騒いだ分だけ、次が遠のく。" },
+      { main: "今は、\n張り合うな。", sub: "波が過ぎるまで、\n実績だけ積んでおけ。" },
     ],
   },
   money: {
     push: [
       { main: "貯めるな。", sub: "稼ぐ先を、一つ増やせ。" },
-      { main: "今年の金は、動かして増やす。", sub: "ただし、増やし方を先に決めろ。" },
+      { main: "今年の金は、\n動かして増やす。", sub: "ただし、\n増やし方を先に決めろ。" },
     ],
     steady: [
-      { main: "入る量は、変えるな。", sub: "漏れを一箇所、塞げ。" },
-      { main: "派手に増やすな。", sub: "口座の数より、固定費を一つ削れ。" },
+      { main: "入る量は、\n変えるな。", sub: "漏れを一箇所、塞げ。" },
+      { main: "派手に増やすな。", sub: "口座の数より、\n固定費を一つ削れ。" },
     ],
     guard: [
-      { main: "今年の金は、動かすと逃げる。", sub: "賭けるな、貸すな。" },
-      { main: "今年は、賭けるな。", sub: "守って残った金だけが、来年の元手になる。" },
+      { main: "今年の金は、\n動かすと逃げる。", sub: "賭けるな、貸すな。" },
+      { main: "今年は、\n賭けるな。", sub: "守って残った金だけが、\n来年の元手になる。" },
+    ],
+  },
+  today: {
+    push: [
+      { main: "今日は、\n押していい日。", sub: "迷うより、\n一つ先に動け。" },
+      { main: "今日の運は、\n自分から開く。", sub: "連絡も発信も、\n先に出す。" },
+    ],
+    steady: [
+      { main: "今日は、\n整える日。", sub: "増やさず、\n一つだけ締めろ。" },
+      { main: "今日は、\nいつも通りでいい。", sub: "新しいことは、\n明日に回せ。" },
+    ],
+    guard: [
+      { main: "今日は、\n守る日。", sub: "いつもより、\n一拍おいて返せ。" },
+      { main: "今日は、\n決め急ぐな。", sub: "返事も買い物も、\n一晩置け。" },
     ],
   },
 };
+
+/* ── 今日の運勢（今日の日柱 × 日主） ───────────────── */
+
+const TODAY_LABEL = "今日の運勢";
+const TODAY_ONE_LINE_LABEL = "今日の一言";
+const JA_WEEKDAY = ["日", "月", "火", "水", "木", "金", "土"] as const;
+
+/** 今日のカレンダー日(Asia/Tokyo)。日本は夏時間なし。 */
+function todayInTokyo(now: Date = new Date()): { y: number; m: number; d: number } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+
+/** 今日の日干(日柱の天干)を日主から見た十神 — 今日の流れ・やること・避けることの本体。 */
+const TODAY_TEN_GOD: Record<TenGod, { state: KiriFlowState; headline: string; do: string; avoid: string }> = {
+  比肩: { state: "steady", headline: "今日は、自分のペースを守る日。", do: "一人で進めたいことを、先に一つ片づける。", avoid: "人の誘いに乗って、予定を増やすこと。" },
+  劫財: { state: "guard", headline: "今日は、貸し借りが増える日。", do: "財布と約束に、先に線を引いてから動く。", avoid: "立て替え、共同の出費、口約束。" },
+  食神: { state: "push", headline: "今日は、出したものが返る日。", do: "発信か提案を、一つ先に出す。", avoid: "出し惜しみして、様子を見ること。" },
+  傷官: { state: "guard", headline: "今日は、言葉が刃になる日。", do: "意見は事実だけ、短く書いて置く。", avoid: "感情のままの返信と、正論の押し付け。" },
+  偏財: { state: "push", headline: "今日は、人と金が動く日。", do: "連絡か約束を一つ、自分から入れる。", avoid: "勢いの買い物と、気前のいい貸し。" },
+  正財: { state: "steady", headline: "今日は、地道が通る日。", do: "数字と手順を一つ、きちんと締める。", avoid: "近道の話と、口だけで終わる約束。" },
+  偏官: { state: "push", headline: "今日は、圧を受ける日。", do: "逃げずに一つ受け、条件を添えて返す。", avoid: "勢いでの反論と、締め切りの後回し。" },
+  正官: { state: "steady", headline: "今日は、評価が届く日。", do: "決まり通りに、一つ先に終わらせる。", avoid: "私情を挟むことと、中途半端な妥協。" },
+  偏印: { state: "guard", headline: "今日は、考えすぎに閉じる日。", do: "迷いは書き出し、一人で結論を出さない。", avoid: "夜更けの決断と、抱え込み。" },
+  印綬: { state: "push", headline: "今日は、助けが入る日。", do: "聞く・頼る・学ぶを、遠慮なく一つ使う。", avoid: "遠慮して、一人で抱えること。" },
+};
+
+/** 今日の地支と日支(ユーザーの生まれた日の地支)の結びつき。 */
+const TODAY_BRANCH_JA: Record<ReturnType<typeof zhiRelation>, string> = {
+  chung: "日支と冲（ぶつかりやすい）",
+  yukhap: "日支と六合（縁がまとまる）",
+  samhap: "日支と三合（仲間が集まる）",
+  same: "日支と比和（土台が重なる）",
+  none: "日支と大きな結びつきはない",
+};
+
+const TODAY_BRANCH_CLAUSE: Record<ReturnType<typeof zhiRelation>, string> = {
+  chung: "人や予定がぶつかりやすい。決め急ぐな。",
+  yukhap: "人に会うなら、この日がいい。",
+  samhap: "同じ方向の人が集まる。誘いには乗れ。",
+  same: "足元を見直すなら、この日。",
+  none: "",
+};
+
+/** 今日の日干の五行と日主の五行の関係（相生・相剋・比和）。 */
+function todayElementRelation(todayElem: Element, me: Element): { kind: KiriTodayFortune["relationKind"]; text: string } {
+  if (todayElem === me) return { kind: "比和", text: `同じ${ELEM_JA[todayElem]}の気が重なる` };
+  if (SAENG[todayElem] === me) return { kind: "相生", text: `今日の${ELEM_JA[todayElem]}が日主の${ELEM_JA[me]}を生む` };
+  if (SAENG[me] === todayElem) return { kind: "相生", text: `日主の${ELEM_JA[me]}が今日の${ELEM_JA[todayElem]}を生む` };
+  if (GEUK[todayElem] === me) return { kind: "相剋", text: `今日の${ELEM_JA[todayElem]}が日主の${ELEM_JA[me]}を剋す` };
+  return { kind: "相剋", text: `日主の${ELEM_JA[me]}が今日の${ELEM_JA[todayElem]}を剋す` };
+}
 
 const CARD_LABEL = "命式をもとにした今日の一文";
 
@@ -311,6 +390,11 @@ const CONCERN_ADVICE: Record<KiriConcern, Record<KiriFlowState, string>> = {
     push: "知識と体力を金に替える年。貯めるより、稼ぐ先を増やせ。",
     steady: "入る量は変えなくていい。漏れを一箇所塞ぐだけで、残り始める。",
     guard: "2027年の財は動かすと逃げる。大きな賭けはせず、置き場を見直せ。",
+  },
+  today: {
+    push: "今日は押して当たる日。迷う時間を減らし、一つ先に動け。",
+    steady: "今日は整える日。増やさず、一つだけ締めろ。",
+    guard: "今日は守って当たる日。返事も決断も、一晩置け。",
   },
 };
 
@@ -715,16 +799,65 @@ export function computeKiri(input: KiriInput, now: Date = new Date()): KiriResul
   const flowHeadline = `${flowYear}年は、${stateLine}。`;
   const dayBranchKanji = pillars.day[1];
   const flowBody = `${TEN_GOD_FLOW[flowGod]}年支の${flowPillar[1]}は、日支の${dayBranchKanji}（${BRANCH_ANIMAL[dayBranchKanji]}）と${REL_JA[rel]}。${REL_NOTE[rel]}`;
-  const concernAdvice = CONCERN_ADVICE[input.concern][state];
 
-  /* ズバリ一言（カードは主文 + 添え一行） */
+  /* 今日の運勢（今日の日柱 × 日主） — 日付は Asia/Tokyo 基準。
+   * 日柱の天干が日主から見てどの十神か、五行が相生・相剋・比和のどれか、
+   * 日支(生まれた日)との地支関係(冲・六合・三合・比和)から 1 ブロックを作る。 */
+  const today = todayInTokyo(now);
+  const todayPillar = dayPillar(today.y, today.m, today.d);
+  const todayStemIdx = ganIndexOf(todayPillar);
+  const todayElem = GAN_ELEMENT[todayStemIdx] as Element;
+  const todayGod = tenGod(dayStem, todayStemIdx);
+  const todayRel = zhiRelation(zhiIndexOf(todayPillar), dayBranchIdx);
+  const todayBase = TODAY_TEN_GOD[todayGod];
+  let todayState: KiriFlowState = todayBase.state;
+  if (todayRel === "chung") {
+    todayState = todayState === "push" ? "steady" : "guard";
+  } else if (todayRel === "yukhap") {
+    todayState = todayState === "guard" ? "steady" : "push";
+  } else if (todayRel === "samhap" && todayState === "guard") {
+    todayState = "steady";
+  }
+  const todayStateLabel = todayState === "push" ? "攻め" : todayState === "guard" ? "守る" : "整える";
+  const todayElemRel = todayElementRelation(todayElem, dayElem);
+  const todayFortune: KiriTodayFortune = {
+    date: dateKey(today.y, today.m, today.d),
+    dateLabel: `${today.y}年${today.m}月${today.d}日（${JA_WEEKDAY[weekdayOf(today.y, today.m, today.d)]}）`,
+    dayPillar: todayPillar,
+    dayPillarReading: `${STEM_READING[todayPillar[0]] ?? ""}・${BRANCH_ANIMAL[todayPillar[1]] ?? ""}`,
+    tenGod: todayGod,
+    relationKind: todayElemRel.kind,
+    relationText: todayElemRel.text,
+    branchRelation: TODAY_BRANCH_JA[todayRel],
+    state: todayState,
+    stateLabel: todayStateLabel,
+    label: TODAY_LABEL,
+    oneLineLabel: TODAY_ONE_LINE_LABEL,
+    headline: `${todayBase.headline}${TODAY_BRANCH_CLAUSE[todayRel]}`,
+    do: todayBase.do,
+    avoid: todayBase.avoid,
+  };
+
+  /* 悩みへの助言。「今日の運勢」を選んだときは今日の流れ(十神・地支)の状態に合わせる。 */
+  const concernAdvice = CONCERN_ADVICE[input.concern][input.concern === "today" ? todayState : state];
+
+  /* ズバリ一言（カードは主文 + 添え一行）。
+   * 「今日の運勢」を選んだときは 2027 年の流れではなく、今日の日柱(十神・日支関係)から引く。 */
   const lines = ONE_LINERS[input.concern][state];
-  const pick = hashString(`${input.name}|${input.birthDate}|${input.concern}|${flowGod}|${rel}`) % lines.length;
-  const cardMain = lines[pick].main;
-  const cardSub = lines[pick].sub;
-  const oneLiner = `${cardMain}${cardSub}`;
+  const todayLines = ONE_LINERS.today[todayState];
+  const isTodayConcern = input.concern === "today";
+  const pick = isTodayConcern
+    ? hashString(`${input.name}|${input.birthDate}|${input.concern}|${todayPillar}|${todayGod}|${todayRel}`) % todayLines.length
+    : hashString(`${input.name}|${input.birthDate}|${input.concern}|${flowGod}|${rel}`) % lines.length;
+  const picked = isTodayConcern ? todayLines[pick] : lines[pick];
+  const cardMain = picked.main;
+  const cardSub = picked.sub;
+  // 共有文は改行(見た目用の意図した改行)を外して 1 本の文にする。
+  const oneLiner = `${cardMain}${cardSub}`.replace(/\n/g, "");
   const dayMasterLabel = `${pillars.dayMaster}${dayElemJa}`;
-  const oneLinerMeta = `日主・${dayMasterLabel}／${flowYear}年・${flowPillar}（${flowGod}）`;
+  const oneLinerMeta = isTodayConcern
+    ? `日主・${dayMasterLabel}／今日・${todayPillar}（${todayGod}）`
+    : `日主・${dayMasterLabel}／${flowYear}年・${flowPillar}（${flowGod}）`;
 
   /* 大運 */
   const daYun = computeDaYun(p.y, p.m, p.d, input.gender, pillars, dayStem, nowYear);
@@ -785,6 +918,7 @@ export function computeKiri(input: KiriInput, now: Date = new Date()): KiriResul
     daYun,
     oneLiner,
     card: { main: cardMain, sub: cardSub, label: CARD_LABEL },
+    todayFortune,
     oneLinerKicker: "ズバリ一言",
     oneLinerMeta,
     tarot: {
