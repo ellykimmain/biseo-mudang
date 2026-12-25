@@ -128,6 +128,28 @@ html.kiri-html ::selection {
   color: var(--kiri-faint);
 }
 
+.kiri-top-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.kiri-lang {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--kiri-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--kiri-line-strong);
+  padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.kiri-lang:hover,
+.kiri-lang:active {
+  color: var(--kiri-ink);
+  border-color: var(--kiri-blue);
+}
+
 /* ── ヒーロー（左揃え・最大2行） ───────────────── */
 
 .kiri-hero {

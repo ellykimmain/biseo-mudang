@@ -205,7 +205,12 @@ export default function KiriApp() {
       <main className="kiri-main">
         <header className="kiri-top">
           <span className="kiri-brand">キリ</span>
-          <span className="kiri-top-sub">四柱とタロット</span>
+          <span className="kiri-top-right">
+            <span className="kiri-top-sub">四柱とタロット</span>
+            <a className="kiri-lang" href="/" hrefLang="ko" lang="ko">
+              韓国語
+            </a>
+          </span>
         </header>
 
         {phase === "input" && (

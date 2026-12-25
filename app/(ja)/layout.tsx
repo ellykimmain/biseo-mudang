@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import KiriApp from "@/components/ja/KiriApp";
-import "./kiri.css";
+import { Analytics } from "@vercel/analytics/next";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import "../fonts.css";
+import "../globals.css";
+import "./ja/kiri.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://biseo-mudang.vercel.app";
 const TITLE = "キリ｜四柱とタロット";
 const DESCRIPTION = "流れてくる四柱推命が当たらない人へ。命式を正しく出して、今の一手だけ読む。";
+const GOOGLE_SITE_VERIFICATION = "gsuswrGxjHzm9tZimDRWrHbsXD5ndV3qA4qGnl0xljA";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -12,7 +16,15 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: "キリ",
   keywords: ["キリ", "四柱とタロット", "四柱推命", "命式", "タロット占い", "2027年運勢", "占い"],
-  alternates: { canonical: "/ja" },
+  alternates: {
+    canonical: "/ja",
+    languages: {
+      "ko-KR": "/",
+      "ja-JP": "/ja",
+      "x-default": "/",
+    },
+  },
+  verification: { google: GOOGLE_SITE_VERIFICATION },
   openGraph: {
     type: "website",
     url: "/ja",
@@ -20,11 +32,20 @@ export const metadata: Metadata = {
     locale: "ja_JP",
     title: TITLE,
     description: DESCRIPTION,
+    images: [
+      {
+        url: "/ja/og-kiri.png",
+        width: 1200,
+        height: 630,
+        alt: "キリ｜四柱とタロット",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: ["/ja/og-kiri.png"],
   },
   robots: { index: true, follow: true },
   manifest: "/kiri-manifest.json",
@@ -47,22 +68,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** キリ｜四柱とタロット — 日本語版。韓国版(`/`)とはレイアウトも配色も別。 */
-export default function KiriPage() {
+/** キリ｜四柱とタロット — 日本語版のルートレイアウト。韓国版(`/`)とは配色もフォントも別なので html ごと分ける。 */
+export default function JaRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@500;600&display=swap"
-      />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `try{document.documentElement.lang="ja";document.documentElement.classList.add("kiri-html")}catch(e){}`,
-        }}
-      />
-      <KiriApp />
-    </>
+    <html lang="ja" className="kiri-html">
+      <body className="font-sans antialiased">
+        {children}
+        <Analytics />
+        <GoogleAnalytics />
+      </body>
+    </html>
   );
 }

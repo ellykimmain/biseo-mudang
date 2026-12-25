@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 
 # AI 에이전트용 요약 — https://biseo-mudang.vercel.app/llms.txt
-# 앱 화면은 주소가 하나입니다(탭은 화면 안에서 전환).
+# 앱 화면은 주소가 하나입니다(탭은 화면 안에서 전환). 日本語版: https://biseo-mudang.vercel.app/ja
+
+Sitemap: https://biseo-mudang.vercel.app/sitemap.xml

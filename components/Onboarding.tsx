@@ -240,6 +240,11 @@ export function Onboarding({
         <p className="mt-1 text-center text-[11px] leading-relaxed text-faint">
           무료 · 판단은 참고 자료일 뿐, 결정은 언제나 본인 몫입니다.
         </p>
+        <p className="mt-1 text-center text-[11px] leading-relaxed">
+          <a href="/ja" hrefLang="ja" lang="ja" className="text-[#8A8E94] underline-offset-2 hover:underline">
+            日本語版 キリ（四柱とタロット）
+          </a>
+        </p>
       </div>
 
       <RestoreSheet open={restoreOpen} onClose={() => setRestoreOpen(false)} onApplied={onRestored} />

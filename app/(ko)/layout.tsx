@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
-import "./fonts.css";
-import "./globals.css";
+import "../fonts.css";
+import "../globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://biseo-mudang.vercel.app";
 const TITLE = "비서무당 · 판단을 정리하는 비서";
@@ -11,6 +11,7 @@ const DESCRIPTION =
 const OG_TITLE = "오늘의 판단, 생년월일 한 칸이면 됩니다";
 const OG_DESCRIPTION =
   "사주·베딕·수비학·타로 4체계를 교차해 오늘의 판단과 미팅·계약에 좋은 시간대를 정리합니다. 로그인 없음 · 기기에만 저장.";
+const GOOGLE_SITE_VERIFICATION = "gsuswrGxjHzm9tZimDRWrHbsXD5ndV3qA4qGnl0xljA";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,7 +19,15 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: "비서무당",
   keywords: ["비서무당", "택일", "오늘의 운세", "손없는날", "미팅 시간", "계약 택일", "사주", "비즈니스 비서"],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    languages: {
+      "ko-KR": "/",
+      "ja-JP": "/ja",
+      "x-default": "/",
+    },
+  },
+  verification: { google: GOOGLE_SITE_VERIFICATION },
   openGraph: {
     type: "website",
     url: "/",

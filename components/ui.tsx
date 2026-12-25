@@ -382,6 +382,15 @@ export function BrandRow({
     <header className="flex items-center justify-between px-5 pb-1 pt-4">
       <h1 className="text-[21px] font-bold tracking-[-0.045em] text-ink">비서무당</h1>
       <div className="flex items-center gap-2">
+        <a
+          href="/ja"
+          hrefLang="ja"
+          lang="ja"
+          aria-label="日本語版 キリ"
+          className="rounded-full px-1.5 py-2 text-[12px] font-semibold leading-none text-[#8A8E94] transition-colors hover:bg-black/5"
+        >
+          日本語
+        </a>
         <button
           onClick={onMode}
           className="flex items-center gap-1 rounded-full bg-green-soft px-3.5 py-2 text-[12.5px] font-semibold leading-none text-green"
